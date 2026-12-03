@@ -172,7 +172,7 @@ return [
     'Parameter "{name}" has been deleted.' => 'Il parametro "{name}" è stato eliminato.',
     'Parameter "{name}" will be permanently deleted.' => 'Il parametro "{name}" verrà eliminato definitivamente.',
     'Parameter domain (e.g. app, site, ...)' => 'Dominio del parametro (es. app, site, ...)',
-    'Parameter name' => 'Nome del parametro',
+    'Parameter name (e.g. NAME, or SUMMARY.FR for a value per language)' => 'Nome del parametro (es. NAME, o SUMMARY.FR per un valore per lingua)',
     'Parameter value' => 'Valore del parametro',
     'Parameters' => 'Parametri',
     'Passkey added.' => 'Passkey aggiunta.',
