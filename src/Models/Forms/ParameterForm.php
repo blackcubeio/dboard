@@ -130,7 +130,7 @@ class ParameterForm extends BridgeFormModel
     {
         return [
             'domain' => 'Parameter domain (e.g. app, site, ...)',
-            'name' => 'Parameter name',
+            'name' => 'Parameter name (e.g. NAME, or SUMMARY.FR for a value per language)',
             'value' => 'Parameter value',
         ];
     }
