@@ -4,8 +4,6 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-## [1.1.1] - 2026-12-03
-
 ### Changed
 
 - The hint of the parameter name says how to give a value per language: the name ends with a dot and the language id in upper case (`SUMMARY.FR`), as dcore reads it. The six languages of the interface carry the new hint.
