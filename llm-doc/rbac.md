@@ -13,9 +13,9 @@ Permissions are `PREFIX:ACTION`, roles `PREFIX:MANAGER`, one prefix per module:
 | `ADDON` | `VIEW`, `UPDATE` (the Addons screen; activate, update, deactivate, forget) |
 | `IA` | `IMPORT`, `EXPORT` (markdown export / import routes) |
 
-`ROLE_<PREFIX>_MANAGER` per prefix and `ROLE_ADMIN = 'ADMIN'`, which holds every manager role (`:128`). Helpers: `extractPermission()`, `extractRole()`, `rbac2Id()`, `rbac2Name()`, `name2Rbac()`, `getAllRoles()`, `getAllPermissions()` (reflection on the constants), `getRolePermissions($role)` (prefix match), `getChildRoles($role)`, `rebuildAssignments()` (`:150-296`).
+`ROLE_<PREFIX>_MANAGER` per prefix and `ROLE_ADMIN = 'ADMIN'`, which holds every manager role (`:128`). Helpers: `extractPermission()`, `extractRole()`, `rbac2Id()`, `rbac2Name()`, `name2Rbac()`, `getAllRoles()`, `getAllPermissions()` (reflection on the constants), `getRolePermissions($role)` (prefix match), `getChildRoles($role)`, `rebuildAssignments()` (`:151-455`).
 
-Routes bind one permission per action in `config/routes.php` (`withRbac([Rbac::PERMISSION_CONTENT_UPDATE])`, `:995-997`); the file upload routes of the Upload field accept `UPDATE` or `VIEW` (`:549-557`).
+Routes bind one permission per action in `config/routes.php` (`withRbac([Rbac::PERMISSION_CONTENT_UPDATE])`, `:995-997`); the file routes of the Upload field, as in the authors group: `/files/upload` and `/files/delete` accept `UPDATE` only (`:540-548`, `:558-565`), `/files/preview` accepts `UPDATE` or `VIEW` (`:549-557`).
 
 ## `RbacInitializer` (`src/Services/RbacInitializer.php`)
 

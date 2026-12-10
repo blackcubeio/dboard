@@ -26,7 +26,7 @@ WebAuthn settings are defined in the `webauthn` block of `blackcube/dboard` para
 
 ## Registration flow (attestation)
 
-1. **Client** requests registration options from `GET /account/{id}/passkeys`
+1. **Client** requests registration options from `POST /auth/challenges` while authenticated (`GET /account/{id}/passkeys` only renders the passkeys drawer)
 2. **Server** generates `PublicKeyCredentialCreationOptions` (challenge stored in session)
 3. **Client** calls `navigator.credentials.create()` with the options
 4. **Client** sends the attestation response to `POST /account/{id}/passkeys`
@@ -69,8 +69,8 @@ Static utility class for WebAuthn operations.
 | `base64UrlEncode(string)` | URL-safe base64 encoding |
 | `base64UrlDecode(string)` | URL-safe base64 decoding |
 | `getSerializer()` | Symfony Serializer configured for WebAuthn (NONE attestation) |
-| `toArray(mixed $data)` | Serialize WebAuthn object to array |
-| `toObject(array\|string $data, string $class)` | Deserialize to WebAuthn object |
+| `toArray(mixed $serializable)` | Serialize WebAuthn object to array |
+| `toObject(array\|string $serialized, string $class)` | Deserialize to WebAuthn object |
 | `getAttestationValidator()` | Create attestation response validator |
 | `getAssertionValidator()` | Create assertion response validator |
 | `savePasskey(CredentialRecord, string, int)` | Save credential to database |

@@ -193,7 +193,7 @@ The initializer reflects the classes listed in the `rbacClasses` param, plus the
 | `Rbac::name2Rbac(string)` | Convert camelCase to RBAC format |
 | `Rbac::getAllRoles()` | All roles in display order |
 | `Rbac::getAllPermissions()` | All permissions via reflection |
-| `Rbac::getPermissionsByRole(string)` | Permissions for a role (prefix match) |
+| `Rbac::getRolePermissions(string)` | Permissions for a role (prefix match) |
 | `Rbac::getChildRoles(string)` | Child roles (ADMIN contains all) |
 | `Rbac::rebuildAssignments(array, array, array)` | Compute new assignments from selected roles/permissions |
 
