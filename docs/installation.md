@@ -21,7 +21,7 @@ The package uses `config-plugin` for automatic Yii3 registration:
 | `config/common/params.php` | All | Package parameters |
 | `config/common/di/*.php` | All | DI container definitions (dboard, oauth2) |
 | `config/common/bootstrap.php` | All | `@dboard` alias registration |
-| `config/web/params.php` | Web | View injection registration |
+| `config/web/params.php` | Web | Empty (no web parameters) |
 | `config/console/params.php` | Console | Console commands |
 | `config/routes.php` | Web | Route definitions |
 
@@ -78,7 +78,7 @@ The application registers the migration namespace in its own params:
 ],
 ```
 
-9 tables are created:
+11 tables are created:
 
 | Table | Purpose |
 |---|---|
@@ -91,6 +91,8 @@ The application registers the migration namespace in its own params:
 | `refreshTokens` | OAuth2 refresh tokens |
 | `yii_source_message` | i18n source messages |
 | `yii_message` | i18n translations |
+| `oauthClients` | OAuth2 public clients registered on an add-on population |
+| `authorizationCodes` | OAuth2 authorization codes of an add-on population, with their PKCE challenge |
 
 ```bash
 ./yii migrate/up

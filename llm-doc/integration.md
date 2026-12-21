@@ -50,4 +50,4 @@ Five categories (`dboard-common`, `dboard-content`, `dboard-modules`, `dboard-on
 
 ## Tests
 
-One Codeception suite, `Integration` (`tests/Integration.suite.yml`): `ExportImportRoundTripCest`, `FormsIntegrationCest`, on a real MySQL database through `tests/Support/DatabaseCestTrait.php` and `MysqlHelper.php`; `vendor/bin/codecept run`.
+One Codeception suite, `Integration` (`tests/Integration.suite.yml`): nine Cests (`AddonsCest`, `AuthenticationCest`, `DashboardCest`, `ExportImportRoundTripCest`, `FormsIntegrationCest`, `LanguageFormCest`, `ModulesCest`, `SidebarCest`, `TranslationsCest`), on a real MySQL database through `tests/Support/DatabaseCestTrait.php` and `MysqlHelper.php`; `vendor/bin/codecept run`.
