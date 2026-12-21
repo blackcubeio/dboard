@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- Declares the packages its code uses and used to receive through other dependencies: `psr/clock`, `psr/http-message`,
+  `psr/http-server-handler`, `psr/http-server-middleware`, `psr/log`, `yiisoft/data-response`, `yiisoft/html`,
+  `yiisoft/http`, `yiisoft/validator`.
+- Requires `yiisoft/event-dispatcher`, which the models use through `EventsTrait`; it was only a development dependency.
+
 ## [1.1.1] - 2026-12-03
 
 ### Changed
