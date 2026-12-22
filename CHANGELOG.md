@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-22
+
+### Changed
+
+- Requires `blackcube/resumable` `^2.0`.
+
 ## [2.0.0] - 2026-12-22
 
 ### Changed
