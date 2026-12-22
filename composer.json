@@ -34,7 +34,7 @@
         "blackcube/fileprovider": "^1.0",
         "blackcube/handler": "^2.0",
         "blackcube/oauth2": "^1.0",
-        "blackcube/resumable": "^1.0",
+        "blackcube/resumable": "^2.0",
         "blackcube/webauthn": "^2.0",
         "psr/clock": "^1.0",
         "psr/http-message": "^2.0",
