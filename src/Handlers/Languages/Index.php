@@ -14,6 +14,7 @@ use Blackcube\Dcore\Models\Content;
 use Blackcube\Dcore\Models\Language;
 use Blackcube\Dcore\Models\Menu;
 use Blackcube\Dboard\Handlers\Commons\AbstractIndex;
+use Blackcube\Handler\Output;
 
 /**
  * Languages index action.
@@ -78,10 +79,12 @@ class Index extends AbstractIndex
         return $items;
     }
 
-    protected function prepareOutputData(): array
+    protected function prepareOutputData(Output $output): Output
     {
-        $outputData = parent::prepareOutputData();
-        $outputData['data']['usedLanguageIds'] = $this->usedLanguageIds;
-        return $outputData;
+        $output = parent::prepareOutputData($output);
+        $output = $output->withMergedParams([
+            'usedLanguageIds' => $this->usedLanguageIds,
+        ]);
+        return $output;
     }
 }

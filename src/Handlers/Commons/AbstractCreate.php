@@ -13,6 +13,7 @@ namespace Blackcube\Dboard\Handlers\Commons;
 use Blackcube\Dcore\Enums\ElasticSchemaKind;
 use Blackcube\Dcore\Models\ElasticSchema;
 use Blackcube\Dboard\Components\ActionModel;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Dboard\Enums\TreePosition;
 use Blackcube\ActiveRecord\Elastic\ElasticInterface;
@@ -24,16 +25,16 @@ use Yiisoft\Router\CurrentRoute;
 
 /**
  * Abstract create action for Hazeltree/Elastic entities.
- * Inherits from AbstractPageHandler and uses ActionModel configuration.
+ * Inherits from AbstractModelHandler and uses ActionModel configuration.
  * Supports beforeSave() and afterSave() hooks for custom save logic.
  *
- * Pipeline: setupAction() -> setupMethod() -> handleMethod() -> prepareOutputData() -> output()
+ * Pipeline (blackcube/handler): setup() -> setupMethod() -> process() -> prepareOutputData() -> output()
  *
  * @copyright 2010-2026 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
-abstract class AbstractCreate extends AbstractPageHandler
+abstract class AbstractCreate extends AbstractModelHandler
 {
     /**
      * Returns the model class name.
@@ -178,10 +179,10 @@ abstract class AbstractCreate extends AbstractPageHandler
      *
      * @return ResponseInterface|null Response if setup failed, null if successful
      */
-    protected function setupAction(): ?ResponseInterface
+    protected function setup(): ?Output
     {
-        $setupResponse = parent::setupAction();
-        if ($setupResponse === null) {
+        $setupOutput = parent::setup();
+        if ($setupOutput === null) {
             $model = $this->models['main'];
             $this->isHazeltree = $model instanceof HazeltreeInterface;
             $this->isElastic = $model instanceof ElasticInterface;
@@ -216,7 +217,7 @@ abstract class AbstractCreate extends AbstractPageHandler
             }
         }
 
-        return $setupResponse;
+        return $setupOutput;
     }
 
     /**
@@ -252,9 +253,9 @@ abstract class AbstractCreate extends AbstractPageHandler
     }
 
     /**
-     * {@inheritdoc}
+     * On POST, validates the form and creates the entity (in the tree when it is a hazeltree), with its hooks.
      */
-    protected function handleMethod(): void
+    protected function createFromPost(): void
     {
         if ($this->request->getMethod() === Method::POST) {
             $formModel = $this->formModels['main'];
@@ -328,16 +329,15 @@ abstract class AbstractCreate extends AbstractPageHandler
     /**
      * {@inheritdoc}
      */
-    protected function prepareOutputData(): array
+    protected function process(): Output
     {
+        $this->createFromPost();
+
         if ($this->saveSuccess === true) {
-            $outputData = [
-                'type' => OutputType::Redirect->value,
-                'data' => [
-                    'route' => $this->getSuccessRoute(),
-                    'params' => $this->extractPrimaryKeysFromModel(),
-                ],
-            ];
+            $output = new Output(OutputType::Redirect, [
+                'route' => $this->getSuccessRoute(),
+                'params' => $this->extractPrimaryKeysFromModel(),
+            ]);
         } else {
             $view = $this->getView();
             $viewPath = str_starts_with($view, '/') === true ? substr($view, 1) : $this->getViewPrefix() . '/' . $view;
@@ -357,13 +357,9 @@ abstract class AbstractCreate extends AbstractPageHandler
                 $viewData['elasticSchemaOptions'] = $this->elasticSchemaOptions;
             }
 
-            $outputData = [
-                'type' => OutputType::Render->value,
-                'view' => $viewPath,
-                'data' => $viewData,
-            ];
+            $output = new Output(OutputType::Render, $viewData, $viewPath);
         }
 
-        return $outputData;
+        return $output;
     }
 }

@@ -11,20 +11,20 @@ declare(strict_types=1);
 namespace Blackcube\Dboard\Handlers\Commons;
 
 use Blackcube\Dboard\Components\ActionModel;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Bleet\Bleet;
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\DialogType;
 use Blackcube\Bleet\Enums\UiColor;
 use Blackcube\Bleet\Helper\AureliaCommunication;
-use Psr\Http\Message\ResponseInterface;
 use Yiisoft\Router\CurrentRoute;
 
 /**
  * Abstract panel action for modal and drawer display (GET only).
  * The actual action (POST/DELETE) is handled by a separate class.
  *
- * Pipeline: setupAction() -> setupMethod() -> handleMethod() -> prepareOutputData() -> renderJson()
+ * Pipeline (blackcube/handler): setup() -> setupMethod() -> process() -> prepareOutputData() -> output()
  *
  * @copyright 2010-2026 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
@@ -60,26 +60,24 @@ abstract class AbstractPanel extends AbstractAjaxHandler
 
     /**
      * {@inheritdoc}
-    protected function setupAction(): ?ResponseInterface
+    protected function setup(): ?Output
     {
-        return parent::setupAction();
+        return parent::setup();
     }
     */
 
 
     /**
      * {@inheritdoc}
-    protected function setupMethod(): void
+    protected function setupMethod(): ?Output
     {
+        return null;
     }
      */
 
 
     /**
      * {@inheritdoc}
-    protected function handleMethod(): void
-    {
-    }
      */
 
 
@@ -101,23 +99,20 @@ abstract class AbstractPanel extends AbstractAjaxHandler
     /**
      * {@inheritdoc}
      */
-    protected function prepareOutputData(): array
+    protected function process(): Output
     {
         $content = (string) $this->renderPartial(
             $this->getContentView(),
             $this->getViewData()
         )->getBody();
 
-        return [
-            'type' => OutputType::Json->value,
-            'data' => [
-                ...AureliaCommunication::dialog(DialogAction::Keep),
-                ...AureliaCommunication::dialogContent(Bleet::dialogFrame($this->getType())
-                    ->title($this->getTitle())
-                    ->color($this->getColor()->value)
-                    ->content($content)
-                    ->render()),
-            ],
-        ];
+        return new Output(OutputType::Json, [
+            ...AureliaCommunication::dialog(DialogResponseAction::Keep),
+            ...AureliaCommunication::dialogContent(Bleet::dialogFrame($this->getType())
+                ->title($this->getTitle())
+                ->color($this->getColor()->value)
+                ->content($content)
+                ->render()),
+        ]);
     }
 }

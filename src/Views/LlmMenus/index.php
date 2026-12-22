@@ -55,7 +55,7 @@ use Yiisoft\Translator\TranslatorInterface;
             <?php echo Html::form()->close(); ?>
 
             <div class="dboard-surface p-4">
-                <bleet-ajaxify id="llmmenus-list">
+                <blak-ajaxify id="llmmenus-list">
                 <?php
                     echo $this->render('LlmMenus/_list', [
                         'urlGenerator' => $urlGenerator,
@@ -67,7 +67,7 @@ use Yiisoft\Translator\TranslatorInterface;
                         'items' => $items ?? null,
                     ]);
                 ?>
-                </bleet-ajaxify>
+                </blak-ajaxify>
             </div>
 
             <div class="mt-6">

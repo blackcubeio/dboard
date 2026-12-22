@@ -12,12 +12,12 @@ namespace Blackcube\Dboard\Handlers\Commons;
 
 use Blackcube\Dcore\Models\LlmMenu;
 use Blackcube\Dboard\Components\ActionModel;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Dboard\Models\Forms\XeoLlmForm;
 use Blackcube\Bleet\Enums\AjaxifyAction;
 use Blackcube\Bleet\Enums\UiLevel;
 use Blackcube\Bleet\Helper\AureliaCommunication;
-use Psr\Http\Message\ResponseInterface;
 use Yiisoft\Http\Method;
 
 /**
@@ -90,10 +90,10 @@ abstract class AbstractXeoLlm extends AbstractAjaxHandler
     /**
      * {@inheritdoc}
      */
-    protected function setupAction(): ?ResponseInterface
+    protected function setup(): ?Output
     {
-        $setupResponse = parent::setupAction();
-        if ($setupResponse === null) {
+        $setupOutput = parent::setup();
+        if ($setupOutput === null) {
             $model = $this->models['main'];
             $fkColumn = $this->getLlmMenuFkColumn();
 
@@ -106,24 +106,25 @@ abstract class AbstractXeoLlm extends AbstractAjaxHandler
             $this->linkFormModel = new XeoLlmForm(translator: $this->translator);
         }
 
-        return $setupResponse;
+        return $setupOutput;
     }
 
     /**
      * {@inheritdoc}
      */
-    protected function setupMethod(): void
+    protected function setupMethod(): ?Output
     {
         if ($this->request->getMethod() === Method::POST) {
             $this->linkFormModel->setScenario('link');
             $this->linkFormModel->load($this->getBodyParams());
         }
+        return null;
     }
 
     /**
-     * {@inheritdoc}
+     * Links the entity to an LLM menu (POST) or unlinks it (DELETE).
      */
-    protected function handleMethod(): void
+    protected function updateLlmMenuLink(): void
     {
         $method = $this->request->getMethod();
         $model = $this->models['main'];
@@ -178,8 +179,10 @@ abstract class AbstractXeoLlm extends AbstractAjaxHandler
     /**
      * {@inheritdoc}
      */
-    protected function prepareOutputData(): array
+    protected function process(): Output
     {
+        $this->updateLlmMenuLink();
+
         $routeParams = $this->extractPrimaryKeysFromModel();
         $llmRefreshUrl = $this->urlGenerator->generate(
             $this->currentRoute->getName(),
@@ -187,29 +190,23 @@ abstract class AbstractXeoLlm extends AbstractAjaxHandler
         );
 
         if ($this->linked === true) {
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::ajaxify('xeo-llm', $llmRefreshUrl, AjaxifyAction::Refresh),
-                    ...AureliaCommunication::toast(
-                        $this->translator->translate('Success', category: 'dboard-common'),
-                        $this->translator->translate('LLM menu linked.', category: 'dboard-common'),
-                        UiLevel::Success
-                    ),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::ajaxify('xeo-llm', $llmRefreshUrl, AjaxifyAction::Refresh),
+                ...AureliaCommunication::toast(
+                    $this->translator->translate('Success', category: 'dboard-common'),
+                    $this->translator->translate('LLM menu linked.', category: 'dboard-common'),
+                    UiLevel::Success
+                ),
+            ]);
         } elseif ($this->unlinked === true) {
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::ajaxify('xeo-llm', $llmRefreshUrl, AjaxifyAction::Refresh),
-                    ...AureliaCommunication::toast(
-                        $this->translator->translate('Success', category: 'dboard-common'),
-                        $this->translator->translate('LLM menu unlinked.', category: 'dboard-common'),
-                        UiLevel::Success
-                    ),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::ajaxify('xeo-llm', $llmRefreshUrl, AjaxifyAction::Refresh),
+                ...AureliaCommunication::toast(
+                    $this->translator->translate('Success', category: 'dboard-common'),
+                    $this->translator->translate('LLM menu unlinked.', category: 'dboard-common'),
+                    UiLevel::Success
+                ),
+            ]);
         } else {
             $categoriesQuery = LlmMenu::query()
                 ->natural()
@@ -228,18 +225,14 @@ abstract class AbstractXeoLlm extends AbstractAjaxHandler
                 $categories[] = $node;
             }
 
-            $outputData = [
-                'type' => OutputType::Partial->value,
-                'view' => 'Commons/_xeo-llm-content',
-                'data' => [
-                    'llmMenu' => $this->llmMenu,
-                    'categories' => $categories,
-                    'linkFormModel' => $this->linkFormModel,
-                    'llmRefreshUrl' => $llmRefreshUrl,
-                ],
-            ];
+            $output = new Output(OutputType::Partial, [
+                'llmMenu' => $this->llmMenu,
+                'categories' => $categories,
+                'linkFormModel' => $this->linkFormModel,
+                'llmRefreshUrl' => $llmRefreshUrl,
+            ], 'Commons/_xeo-llm-content');
         }
 
-        return $outputData;
+        return $output;
     }
 }

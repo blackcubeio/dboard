@@ -18,9 +18,10 @@ use Blackcube\Dboard\Handlers\Commons\AbstractCreate;
 use Blackcube\Dboard\Models\Forms\TypeElasticSchemaForm;
 use Blackcube\Dboard\Models\Forms\TypeForm;
 use Blackcube\BridgeFormModel\BridgeFormModel;
-use Psr\Http\Message\ResponseInterface;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\CurrentRoute;
+use Blackcube\Handler\Output;
+use Blackcube\Handler\OutputType;
 
 /**
  * Type create action.
@@ -41,10 +42,10 @@ class Create extends AbstractCreate
     protected function getListRoute(): string { return 'dboard.types'; }
     protected function getSuccessRoute(): string { return 'dboard.types.edit'; }
 
-    protected function setupAction(): ?ResponseInterface
+    protected function setup(): ?Output
     {
-        $setupResponse = parent::setupAction();
-        if ($setupResponse === null) {
+        $setupOutput = parent::setup();
+        if ($setupOutput === null) {
             $elasticSchemasQuery = ElasticSchema::query()->andWhere([
                 'hidden' => false,
                 'kind' => [
@@ -70,7 +71,7 @@ class Create extends AbstractCreate
             }
         }
 
-        return $setupResponse;
+        return $setupOutput;
     }
 
     protected function afterSave(bool $inTransaction): void
@@ -88,14 +89,16 @@ class Create extends AbstractCreate
         }
     }
 
-    protected function prepareOutputData(): array
+    protected function prepareOutputData(Output $output): Output
     {
-        $outputData = parent::prepareOutputData();
+        $output = parent::prepareOutputData($output);
 
-        if (isset($outputData['data']) === true && $outputData['type'] !== 'redirect') {
-            $outputData['data']['allowedElasticSchemas'] = $this->allowedElasticSchemas;
+        if ($output->getType() !== OutputType::Redirect) {
+            $output = $output->withMergedParams([
+                'allowedElasticSchemas' => $this->allowedElasticSchemas,
+            ]);
         }
 
-        return $outputData;
+        return $output;
     }
 }

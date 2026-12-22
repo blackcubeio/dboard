@@ -1,14 +1,9 @@
 import { bindable, customAttribute, IDisposable, IEventAggregator, ILogger, INode, IPlatform, resolve } from "aurelia";
 import { IApiService } from '@blackcube/aurelia-api';
-import { Channels as BleetChannels, ITransitionService, ToasterAction, UiLevel, UiToastIcon } from '@blackcube/aurelia-kit';
-import type { IAjaxify, IToast, IToaster } from '@blackcube/aurelia-kit';
+import { Channels as BleetChannels, ITransitionService, ToasterAction, UiLevel, UiToastIcon, publishToastAndAjaxify } from '@blackcube/aurelia-kit';
+import type { IToast, IToastAjaxify, IToaster } from '@blackcube/aurelia-kit';
 import { Channels, DragDropAction, DragDropStatus } from '../enums/event-aggregator';
 import { IDragDrop, IDragDropStatus } from '../interfaces/event-aggregator';
-
-interface IDragDropResponse {
-    ajaxify?: IAjaxify;
-    toast?: IToast;
-}
 
 @customAttribute({ name: 'dboard-drag-drop', defaultProperty: 'url' })
 export class BlapDragDropCustomAttribute {
@@ -301,18 +296,10 @@ export class BlapDragDropCustomAttribute {
         this.apiService
             .url(this.url)
             .fromMultipart(formData)
-            .request<IDragDropResponse>('POST')
+            .request<IToastAjaxify>('POST')
             .then((response) => {
                 this.logger.debug('saveOrder response', response.body);
-                if (response.body.toast) {
-                    this.ea.publish(BleetChannels.Toaster, <IToaster>{
-                        action: ToasterAction.Add,
-                        toast: response.body.toast,
-                    });
-                }
-                if (response.body.ajaxify) {
-                    this.ea.publish(BleetChannels.Ajaxify, response.body.ajaxify);
-                }
+                publishToastAndAjaxify(this.ea, response.body);
             })
             .catch((error) => {
                 this.logger.error('saveOrder failed', error);

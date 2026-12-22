@@ -14,6 +14,7 @@ use Blackcube\Dcore\Models\Author;
 use Blackcube\Dcore\Services\FileService;
 use Blackcube\Dboard\DboardConfig;
 use Blackcube\Dboard\Handlers\Commons\AbstractEdit;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Dboard\Models\Forms\AuthorForm;
 use Blackcube\Dboard\Services\HazeltreeElasticService;
@@ -79,17 +80,19 @@ class Edit extends AbstractEdit
         }
     }
 
-    protected function prepareOutputData(): array
+    protected function prepareOutputData(Output $output): Output
     {
-        $outputData = parent::prepareOutputData();
-        if (($outputData['type'] ?? null) === OutputType::Render->value) {
+        $output = parent::prepareOutputData($output);
+        if ($output->getType() === OutputType::Render) {
             $fileRoutePrefix = $this->getFileRoutePrefix();
-            $outputData['data']['fileEndpoints'] = [
-                'upload' => $this->urlGenerator->generate($fileRoutePrefix . '.files.upload'),
-                'preview' => $this->urlGenerator->generate($fileRoutePrefix . '.files.preview'),
-                'delete' => $this->urlGenerator->generate($fileRoutePrefix . '.files.delete'),
-            ];
+            $output = $output->withMergedParams([
+                'fileEndpoints' => [
+                    'upload' => $this->urlGenerator->generate($fileRoutePrefix . '.files.upload'),
+                    'preview' => $this->urlGenerator->generate($fileRoutePrefix . '.files.preview'),
+                    'delete' => $this->urlGenerator->generate($fileRoutePrefix . '.files.delete'),
+                ],
+            ]);
         }
-        return $outputData;
+        return $output;
     }
 }

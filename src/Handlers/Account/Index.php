@@ -14,9 +14,10 @@ use Blackcube\Dboard\Handlers\Commons\AbstractEdit;
 use Blackcube\Dboard\Models\Administrator;
 use Blackcube\Dboard\Models\Forms\AccountForm;
 use Blackcube\Dboard\Helpers\LocaleHelper;
-use Psr\Http\Message\ResponseInterface;
 use Yiisoft\Http\Status;
 use Yiisoft\Router\CurrentRoute;
+use Blackcube\Handler\Output;
+use Blackcube\Handler\OutputType;
 
 /**
  * Account index action.
@@ -52,27 +53,31 @@ class Index extends AbstractEdit
      * Override to add self-only access control.
      * Route has {id} for homogeneity, but admin can ONLY access their own account.
      */
-    protected function setupAction(): ?ResponseInterface
+    protected function setup(): ?Output
     {
-        $setupResponse = parent::setupAction();
-        if ($setupResponse === null) {
+        $setupOutput = parent::setup();
+        if ($setupOutput === null) {
             $currentUserId = $this->request->getAttribute('userId');
             $administrator = $this->models['main'];
 
             if ($currentUserId === null || $currentUserId !== $administrator->getId()) {
-                $setupResponse = $this->responseFactory->createResponse(Status::NOT_FOUND);
+                $setupOutput = new Output(OutputType::Status, [
+                    'status' => Status::NOT_FOUND,
+                ]);
             }
         }
 
-        return $setupResponse;
+        return $setupOutput;
     }
 
-    protected function prepareOutputData(): array
+    protected function prepareOutputData(Output $output): Output
     {
-        $outputData = parent::prepareOutputData();
-        if (isset($outputData['data']) === true) {
-            $outputData['data']['localeOptions'] = LocaleHelper::getOptions();
+        $output = parent::prepareOutputData($output);
+        if ($output->getType() !== OutputType::Redirect) {
+            $output = $output->withMergedParams([
+                'localeOptions' => LocaleHelper::getOptions(),
+            ]);
         }
-        return $outputData;
+        return $output;
     }
 }

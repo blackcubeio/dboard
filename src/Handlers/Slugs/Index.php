@@ -15,6 +15,7 @@ use Blackcube\Dcore\Models\Host;
 use Blackcube\Dcore\Models\Slug;
 use Blackcube\Dboard\Handlers\Commons\AbstractIndex;
 use Yiisoft\Router\CurrentRoute;
+use Blackcube\Handler\Output;
 
 /**
  * Slugs index action - only redirections (targetUrl and httpCode not null).
@@ -32,9 +33,9 @@ class Index extends AbstractIndex
     ]; }
 
     /**
-     * Overrides setupAction to keep redirections only.
+     * Overrides setup to keep redirections only.
      */
-    protected function setupAction(): void
+    protected function setup(): ?Output
     {
         $this->query = Slug::query()
             ->andWhere([
@@ -61,6 +62,8 @@ class Index extends AbstractIndex
         $this->paginator = (new ActiveQueryPaginator($this->query))
             ->withPageSize($this->getPageSize())
             ->withCurrentPage((int) $this->getPageForm()->getPage());
+
+        return null;
     }
 
     /**

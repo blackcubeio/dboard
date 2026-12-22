@@ -45,8 +45,8 @@ $passkeyIconsBundle = $assetManager->getBundle(PasskeysAsset::class);
             <?php $device = $passkey->getPasskeyDeviceQuery()->one(); ?>
             <div class="flex items-center justify-between p-3 bg-white border border-secondary-200 rounded-lg">
                 <div class="flex items-center gap-3">
-                    <?php if ($device !== null && $device->isIconLight() === true): ?>
-                        <?php echo Html::img($passkeyIconsBundle->baseUrl . '/' . $device->getAaguid() . '_light.svg', $device->getName(), [
+                    <?php if ($device !== null && $device->getIconLight() !== null): ?>
+                        <?php echo Html::img($passkeyIconsBundle->baseUrl . '/' . $device->getIconLight(), $device->getName(), [
                             'class' => 'size-5',
                         ]); ?>
                     <?php else: ?>

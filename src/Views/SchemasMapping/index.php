@@ -41,7 +41,7 @@ use Yiisoft\Translator\TranslatorInterface;
             ?>
 
             <div class="dboard-surface p-4">
-                <bleet-ajaxify id="mapping-list">
+                <blak-ajaxify id="mapping-list">
                 <?php
                     echo $this->render('SchemasMapping/_list', [
                         'urlGenerator' => $urlGenerator,
@@ -51,7 +51,7 @@ use Yiisoft\Translator\TranslatorInterface;
                         'currentRoute' => $currentRoute,
                     ]);
                 ?>
-                </bleet-ajaxify>
+                </blak-ajaxify>
             </div>
 
             <div class="mt-6">

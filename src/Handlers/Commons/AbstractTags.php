@@ -12,9 +12,10 @@ namespace Blackcube\Dboard\Handlers\Commons;
 
 use Blackcube\Dcore\Models\Tag;
 use Blackcube\Dboard\Components\ActionModel;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Bleet\Bleet;
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\DialogType;
 use Blackcube\Bleet\Enums\UiLevel;
 use Blackcube\Bleet\Helper\AureliaCommunication;
@@ -27,7 +28,7 @@ use Yiisoft\Router\CurrentRoute;
  * Abstract action for tags drawer.
  * Inherits from AbstractAjaxHandler and uses ActionModel configuration.
  *
- * Pipeline: setupAction() -> setupMethod() -> try { handleMethod() } catch -> prepareOutputData() -> output()
+ * Pipeline (blackcube/handler): setup() -> setupMethod() -> process() -> prepareOutputData() -> output()
  *
  * @copyright 2010-2026 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
@@ -104,10 +105,10 @@ abstract class AbstractTags extends AbstractAjaxHandler
      *
      * @return ResponseInterface|null Response if setup failed, null if successful
      */
-    protected function setupAction(): ?ResponseInterface
+    protected function setup(): ?Output
     {
-        $setupResponse = parent::setupAction();
-        if ($setupResponse === null) {
+        $setupOutput = parent::setup();
+        if ($setupOutput === null) {
             $model = $this->models['main'];
             $pivotClass = $this->getPivotClass();
             $pivotFormClass = $this->getPivotFormClass();
@@ -149,17 +150,18 @@ abstract class AbstractTags extends AbstractAjaxHandler
             }
         }
 
-        return $setupResponse;
+        return $setupOutput;
     }
 
     /**
      * {@inheritdoc}
      */
-    protected function setupMethod(): void
+    protected function setupMethod(): ?Output
     {
         if ($this->request->getMethod() === Method::POST) {
             BridgeFormModel::loadMultiple($this->pivotForms, $this->getBodyParams());
         }
+        return null;
     }
 
     /**
@@ -183,7 +185,7 @@ abstract class AbstractTags extends AbstractAjaxHandler
     /**
      * {@inheritdoc}
      */
-    protected function handleMethod(): void
+    protected function process(): Output
     {
         if ($this->request->getMethod() === Method::POST) {
             $model = $this->models['main'];
@@ -223,13 +225,7 @@ abstract class AbstractTags extends AbstractAjaxHandler
 
             $this->saved = true;
         }
-    }
 
-    /**
-     * {@inheritdoc}
-     */
-    protected function prepareOutputData(): array
-    {
         if ($this->saved === true) {
             $entityName = $this->getEntityName();
             $toastContent = $this->tagCount > 0
@@ -240,17 +236,14 @@ abstract class AbstractTags extends AbstractAjaxHandler
                     'entity' => $entityName,
                 ], 'dboard-common');
 
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::dialog(DialogAction::Close),
-                    ...AureliaCommunication::toast(
-                        $this->translator->translate('Success', category: 'dboard-common'),
-                        $toastContent,
-                        UiLevel::Success
-                    ),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::dialog(DialogResponseAction::Close),
+                ...AureliaCommunication::toast(
+                    $this->translator->translate('Success', category: 'dboard-common'),
+                    $toastContent,
+                    UiLevel::Success
+                ),
+            ]);
         } else {
             $model = $this->models['main'];
 
@@ -265,19 +258,16 @@ abstract class AbstractTags extends AbstractAjaxHandler
                 ),
             ])->getBody();
 
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::dialog(DialogAction::Keep),
-                    ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Drawer)
-                        ->title('Tags')
-                        ->primary()
-                        ->content($content)
-                        ->render()),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::dialog(DialogResponseAction::Keep),
+                ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Drawer)
+                    ->title('Tags')
+                    ->primary()
+                    ->content($content)
+                    ->render()),
+            ]);
         }
 
-        return $outputData;
+        return $output;
     }
 }

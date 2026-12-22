@@ -13,10 +13,10 @@ declare(strict_types=1);
  * navigation, and at the foot what is one's own, the account, the preview,
  * the theme switch and the installed version.
  *
- * The kit drives it: bleet-menu slides the bar on a phone (data-menu-show /
+ * The kit drives it: blak-menu slides the bar on a phone (data-menu-show /
  * data-menu-hide) and folds the groups ([data-menu=toggle-button-ID] shows
  * [data-menu=toggle-list-ID], the chevron turns by data-menu-show on its
- * svg[data-menu=icon]); bleet-profile opens the account menu, upwards, since
+ * svg[data-menu=icon]); blak-profile opens the account menu, upwards, since
  * nothing sits below it.
  *
  * @var Blackcube\Bleet\Widgets\SidebarItem[] $items
@@ -112,7 +112,7 @@ $menuItemClasses = [
 ];
 
 ?>
-<aside bleet-menu data-menu-show="translate-x-0" data-menu-hide="-translate-x-full" class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-white/5 bg-primary-950 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+<aside blak-menu data-menu-show="translate-x-0" data-menu-hide="-translate-x-full" class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-white/5 bg-primary-950 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
 
     <div class="flex h-16 shrink-0 items-center justify-between gap-3 px-5">
         <?php echo Html::openTag('a', [
@@ -244,7 +244,7 @@ $menuItemClasses = [
                 <?php echo Bleet::svg()->outline('sun')->addClass('hidden', 'size-4', 'dark:block'); ?>
             <?php echo Html::closeTag('button'); ?>
         </div>
-            <div class="relative mt-1" bleet-profile>
+            <div class="relative mt-1" blak-profile>
                 <button type="button" data-profile="toggle" aria-haspopup="menu" aria-expanded="false" class="flex w-full cursor-pointer items-center gap-3 rounded-md p-2 text-left transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-accent-400">
                     <span class="sr-only"><?php echo Html::encode($accountMenuLabel); ?></span>
                     <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-accent-400 to-accent-700 text-xs font-semibold text-white ring-1 ring-white/20"><?php echo Html::encode($initials); ?></span>

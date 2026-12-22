@@ -10,7 +10,7 @@ declare(strict_types=1);
 
 namespace Blackcube\Dboard\Handlers\Addons;
 
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\UiLevel;
 use Blackcube\Bleet\Helper\AureliaCommunication;
 use Blackcube\Dboard\DboardConfig;
@@ -87,7 +87,7 @@ abstract class AbstractAction extends AbstractBaseHandler
             $this->act($id);
 
             $response = $this->renderJson([
-                ...AureliaCommunication::dialog(DialogAction::Close),
+                ...AureliaCommunication::dialog(DialogResponseAction::Close),
                 ...AureliaCommunication::ajaxify(
                     'addons-list',
                     $this->urlGenerator->generate('dboard.addons')

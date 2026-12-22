@@ -13,15 +13,15 @@ namespace Blackcube\Dboard\Handlers\Commons;
 use Blackcube\Dboard\DboardConfig;
 use Blackcube\Dcore\Services\ElasticMdService;
 use Blackcube\Dboard\Components\ActionModel;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Dboard\Models\Forms\MdExportForm;
 use Blackcube\Bleet\Bleet;
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\DialogType;
 use Blackcube\Bleet\Helper\AureliaCommunication;
 use Psr\Log\LoggerInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
-use Psr\Http\Message\ResponseInterface;
 use Yiisoft\Aliases\Aliases;
 use Yiisoft\DataResponse\ResponseFactory\JsonResponseFactory;
 use Yiisoft\Http\Method;
@@ -35,7 +35,7 @@ use Yiisoft\Yii\View\Renderer\WebViewRenderer;
  * GET: displays drawer with prompt textarea + download button + upload zone.
  * POST: generates markdown file and returns it for JS-based download.
  *
- * Pipeline: setupAction() -> setupMethod() -> handleMethod() -> prepareOutputData() -> output()
+ * Pipeline (blackcube/handler): setup() -> setupMethod() -> process() -> prepareOutputData() -> output()
  *
  * @copyright 2010-2026 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
@@ -121,10 +121,10 @@ abstract class AbstractMdExport extends AbstractAjaxHandler
     /**
      * {@inheritdoc}
      */
-    protected function setupAction(): ?ResponseInterface
+    protected function setup(): ?Output
     {
-        $setupResponse = parent::setupAction();
-        if ($setupResponse === null) {
+        $setupOutput = parent::setup();
+        if ($setupOutput === null) {
             $model = $this->models['main'];
             if ($model->getTypeId() === null) {
                 throw new \RuntimeException('The ' . $this->getEntityLabel() . ' must have a Type for markdown export.');
@@ -133,23 +133,24 @@ abstract class AbstractMdExport extends AbstractAjaxHandler
             $this->formModel = new MdExportForm(translator: $this->translator);
         }
 
-        return $setupResponse;
+        return $setupOutput;
     }
 
     /**
      * {@inheritdoc}
      */
-    protected function setupMethod(): void
+    protected function setupMethod(): ?Output
     {
         if ($this->request->getMethod() === Method::POST) {
             $this->formModel->load($this->getBodyParams());
         }
+        return null;
     }
 
     /**
      * {@inheritdoc}
      */
-    protected function handleMethod(): void
+    protected function process(): Output
     {
         if ($this->request->getMethod() === Method::POST) {
             $model = $this->models['main'];
@@ -164,19 +165,12 @@ abstract class AbstractMdExport extends AbstractAjaxHandler
             }
             $this->downloadFilename = $slug . '-' . $model->getId() . '.md';
         }
-    }
 
-    /**
-     * {@inheritdoc}
-     */
-    protected function prepareOutputData(): array
-    {
         if ($this->markdownContent !== null) {
-            $outputData = [
-                'type' => 'markdown-download',
-                'content' => $this->markdownContent,
+            $output = new Output(OutputType::Download, [
                 'filename' => $this->downloadFilename,
-            ];
+                'mimeType' => 'text/markdown; charset=utf-8',
+            ]);
         } else {
             $model = $this->models['main'];
 
@@ -202,39 +196,24 @@ abstract class AbstractMdExport extends AbstractAjaxHandler
                 'fileEndpoints' => $fileEndpoints,
             ])->getBody();
 
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::dialog(DialogAction::Keep),
-                    ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Drawer)
-                        ->title('Export Markdown')
-                        ->primary()
-                        ->content($content)
-                        ->render()),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::dialog(DialogResponseAction::Keep),
+                ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Drawer)
+                    ->title('Export Markdown')
+                    ->primary()
+                    ->content($content)
+                    ->render()),
+            ]);
         }
 
-        return $outputData;
+        return $output;
     }
 
     /**
-     * {@inheritdoc}
+     * The exported markdown, served as the download.
      */
-    protected function output(array $outputData): ResponseInterface
+    protected function download(): ?string
     {
-        if (($outputData['type'] ?? null) === 'markdown-download') {
-            $exportResponse = $this->downloadContent(
-                $outputData['content'],
-                $outputData['filename'],
-                [
-                    'mimeType' => 'text/markdown; charset=utf-8',
-                ]
-            );
-        } else {
-            $exportResponse = parent::output($outputData);
-        }
-
-        return $exportResponse;
+        return $this->markdownContent;
     }
 }

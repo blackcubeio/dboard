@@ -30,7 +30,7 @@ use Yiisoft\Router\UrlGeneratorInterface;
             <?php echo Widgets::pageHeading($kindLabel)->render(); ?>
 
             <div class="dboard-surface p-4">
-                <bleet-ajaxify id="xeo-robots-list">
+                <blak-ajaxify id="xeo-robots-list">
                 <?php
                     echo $this->render('Xeo/_list', [
                         'hostData' => $hostData,
@@ -41,6 +41,6 @@ use Yiisoft\Router\UrlGeneratorInterface;
                         'urlGenerator' => $urlGenerator,
                     ]);
                 ?>
-                </bleet-ajaxify>
+                </blak-ajaxify>
             </div>
         </main>

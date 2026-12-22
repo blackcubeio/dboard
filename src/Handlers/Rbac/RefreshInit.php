@@ -12,7 +12,7 @@ namespace Blackcube\Dboard\Handlers\Rbac;
 
 use Blackcube\Dboard\Handlers\Commons\AbstractBaseHandler;
 use Blackcube\Bleet\Bleet;
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\DialogType;
 use Blackcube\Bleet\Helper\AureliaCommunication;
 use Psr\Http\Message\ResponseInterface;
@@ -38,7 +38,7 @@ class RefreshInit extends AbstractBaseHandler
         ])->getBody();
 
         return $this->renderJson([
-            ...AureliaCommunication::dialog(DialogAction::Keep),
+            ...AureliaCommunication::dialog(DialogResponseAction::Keep),
             ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Modal)
                 ->title($this->translator->translate('Refresh RBAC', category: 'dboard-modules'))
                 ->warning()

@@ -40,12 +40,10 @@ All request handlers extend a base hierarchy:
 | Base class | Purpose |
 |---|---|
 | `AbstractBaseHandler` | Foundation on `Blackcube\Handler\AbstractHandler` (`blackcube/handler`): render, redirect, JSON, download, AJAX detection; adds `DboardConfig` and the translator |
-| `AbstractModelHandler` | Model loading via `ActionModel`, form data binding |
-| `AbstractPageHandler` | Full-page pipeline: `setupAction → setupMethod → handleMethod → prepareOutputData → output` |
-| `AbstractAjaxHandler` | AJAX pipeline with exception catching (error → toast) |
+| `AbstractModelHandler` | The pipeline of `blackcube/handler` (`setup → setupMethod → process → prepareOutputData → output`), model loading via `ActionModel`, form data binding |
+| `AbstractAjaxHandler` | The same pipeline, an exception answered as an error toast |
 | `AbstractSessionHandler` | Session support mixin |
-| `AbstractSessionAjaxHandler` | AJAX with session, no model pipeline |
-| `AbstractIndex` | List pages with search + pagination |
+| `AbstractIndex` | List pages with search + pagination, on the pipeline of `blackcube/handler` |
 
 Specialized abstract handlers:
 
@@ -87,11 +85,10 @@ Specialized abstract handlers:
 | `ImportService` (dcore) | Multi-step JSON import with file processing — provided by `Blackcube\Dcore\Services` |
 | `HazeltreeElasticService` | Bloc loading, validation, file tracking |
 | `RbacInitializer` | RBAC items sync from code to database |
-| `PasskeyService` | AAGUID device registry import |
+| `PasskeyCeremonies` | The passkey ceremonies of `blackcube/webauthn` on the administrators |
 | `PasskeyGrant` | WebAuthn OAuth2 grant type |
 | `ViewInjection` | Inject RBAC, SSR routes and the current administrator into views |
 | `CachedRbacManager` | Per-request RBAC permission cache (decorates `ManagerInterface`) |
-| `WebauthnConfig` | WebAuthn relying party configuration |
 
 ### Facades
 

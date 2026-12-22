@@ -12,6 +12,7 @@ namespace Blackcube\Dboard\Handlers\Commons;
 
 use Blackcube\Dcore\Models\Bloc;
 use Blackcube\Dboard\Components\ActionModel;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Dboard\Enums\ReorderMode;
 use Blackcube\Dboard\Models\Forms\BlocForm;
@@ -27,7 +28,7 @@ use Yiisoft\Router\CurrentRoute;
  * Inherits from AbstractAjaxHandler and uses ActionModel configuration.
  * Uses BlocForm with scenario 'move' or 'dnd' and ReorderMode enum.
  *
- * Pipeline: setupAction() -> setupMethod() -> try { handleMethod() } catch -> prepareOutputData() -> output()
+ * Pipeline (blackcube/handler): setup() -> setupMethod() -> process() -> prepareOutputData() -> output()
  *
  * @copyright 2010-2026 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
@@ -92,10 +93,10 @@ abstract class AbstractBlocReorder extends AbstractAjaxHandler
      *
      * @return ResponseInterface|null Response if setup failed, null if successful
      */
-    protected function setupAction(): ?ResponseInterface
+    protected function setup(): ?Output
     {
-        $setupResponse = parent::setupAction();
-        if ($setupResponse === null) {
+        $setupOutput = parent::setup();
+        if ($setupOutput === null) {
             $bodyParams = $this->getBodyParams() ?? [];
 
             $this->blocForm = new BlocForm(translator: $this->translator);
@@ -115,7 +116,7 @@ abstract class AbstractBlocReorder extends AbstractAjaxHandler
             }
         }
 
-        return $setupResponse;
+        return $setupOutput;
     }
 
     /**
@@ -134,19 +135,6 @@ abstract class AbstractBlocReorder extends AbstractAjaxHandler
      */
     protected function afterReorder(bool $inTransaction): void
     {
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    protected function handleMethod(): void
-    {
-        if ($this->request->getMethod() === Method::POST) {
-            match ($this->reorderMode) {
-                ReorderMode::MoveUp, ReorderMode::MoveDown => $this->handleMoveReorder(),
-                ReorderMode::Dnd => $this->handleDndReorder(),
-            };
-        }
     }
 
     /**
@@ -238,8 +226,15 @@ abstract class AbstractBlocReorder extends AbstractAjaxHandler
     /**
      * {@inheritdoc}
      */
-    protected function prepareOutputData(): array
+    protected function process(): Output
     {
+        if ($this->request->getMethod() === Method::POST) {
+            match ($this->reorderMode) {
+                ReorderMode::MoveUp, ReorderMode::MoveDown => $this->handleMoveReorder(),
+                ReorderMode::Dnd => $this->handleDndReorder(),
+            };
+        }
+
         $refreshParams = $this->extractPrimaryKeysFromModel();
         if ($this->reorderMode === ReorderMode::Dnd) {
             $refreshParams['dndMode'] = '1';
@@ -264,9 +259,6 @@ abstract class AbstractBlocReorder extends AbstractAjaxHandler
             ];
         }
 
-        return [
-            'type' => OutputType::Json->value,
-            'data' => $aureliaCommunication,
-        ];
+        return new Output(OutputType::Json, $aureliaCommunication);
     }
 }

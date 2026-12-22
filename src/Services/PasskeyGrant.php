@@ -10,21 +10,17 @@ declare(strict_types=1);
 
 namespace Blackcube\Dboard\Services;
 
-use Blackcube\Dboard\Components\WebauthnHelper;
 use Blackcube\Dboard\Models\Administrator;
-use Blackcube\Dboard\Models\Passkey;
 use OAuth2\GrantType\GrantTypeInterface;
 use OAuth2\RequestInterface;
 use OAuth2\ResponseInterface;
 use OAuth2\ResponseType\AccessTokenInterface;
-use OAuth2\Storage\UserCredentialsInterface;
 use Psr\Http\Message\ServerRequestInterface;
-use Webauthn\PublicKeyCredential;
-use Webauthn\PublicKeyCredentialRequestOptions;
-use Webauthn\CredentialRecord;
 
 /**
- * OAuth2 Passkey Grant Type.
+ * OAuth2 passkey grant: the body carries the challenge and the credential the browser signed
+ * (@blackcube/aurelia-webauthn), the ceremonies of blackcube/webauthn verify them, and the administrator who owns
+ * the passkey must be active. One refusal message whatever the reason: the reason goes to the log of the ceremonies.
  *
  * @copyright 2010-2026 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
@@ -35,10 +31,10 @@ class PasskeyGrant implements GrantTypeInterface
     private ?array $userInfo = null;
 
     public function __construct(
-        private UserCredentialsInterface $storage,
-        private WebauthnConfig $webauthnConfig,
-        private ?ServerRequestInterface $serverRequest = null,
-    ) {}
+        private readonly PasskeyCeremonies $passkeyCeremonies,
+        private readonly ?ServerRequestInterface $serverRequest = null,
+    ) {
+    }
 
     public function getQueryStringIdentifier(): string
     {
@@ -48,88 +44,29 @@ class PasskeyGrant implements GrantTypeInterface
     public function validateRequest(RequestInterface $request, ResponseInterface $oauth2Response): bool
     {
         $isValid = false;
-        $credentialId = $request->request('credential_id');
-        $authenticatorData = $request->request('authenticator_data');
-        $clientDataJson = $request->request('client_data_json');
-        $signature = $request->request('signature');
-        $userHandle = $request->request('user_handle');
-        $challenge = $request->request('challenge');
+        $administrator = null;
+        $passkey = $this->passkeyCeremonies->verify([
+            'challenge' => $request->request('challenge'),
+            'credential' => $request->request('credential'),
+        ], $this->serverRequest);
 
-        if (empty($credentialId) === true || empty($authenticatorData) === true || empty($clientDataJson) === true || empty($signature) === true) {
-            $oauth2Response->setError(400, 'invalid_request', 'Missing passkey parameters');
-        } else {
-            $passkey = Passkey::query()
+        if ($passkey !== null) {
+            $administrator = Administrator::query()
                 ->active()
                 ->andWhere([
-                    'id' => $credentialId,
+                    'id' => $passkey->getOwnerId(),
                 ])
                 ->one();
+        }
 
-            if ($passkey === null) {
-                $oauth2Response->setError(401, 'invalid_grant', 'Passkey not found');
-            } else {
-                $administrator = Administrator::query()
-                    ->active()
-                    ->andWhere([
-                        'id' => $passkey->getAdministratorId(),
-                    ])
-                    ->one();
-
-                if ($administrator === null) {
-                    $oauth2Response->setError(401, 'invalid_grant', 'User not found or inactive');
-                } else {
-                    try {
-                        $credentialRecord = WebauthnHelper::toObject(
-                            $passkey->getJsonData(),
-                            CredentialRecord::class
-                        );
-
-                        $assertionData = [
-                            'id' => $credentialId,
-                            'rawId' => $credentialId,
-                            'type' => 'public-key',
-                            'response' => [
-                                'authenticatorData' => $authenticatorData,
-                                'clientDataJSON' => $clientDataJson,
-                                'signature' => $signature,
-                                'userHandle' => $userHandle,
-                            ],
-                        ];
-
-                        $publicKeyCredential = WebauthnHelper::toObject($assertionData, PublicKeyCredential::class);
-
-                        if (($publicKeyCredential->response instanceof \Webauthn\AuthenticatorAssertionResponse) === false) {
-                            $oauth2Response->setError(400, 'invalid_request', 'Invalid response type');
-                        } else {
-                            $requestOptions = PublicKeyCredentialRequestOptions::create(
-                                WebauthnHelper::base64UrlDecode($challenge),
-                                userVerification: PublicKeyCredentialRequestOptions::USER_VERIFICATION_REQUIREMENT_REQUIRED,
-                                rpId: $this->webauthnConfig->getRpId($this->serverRequest),
-                            );
-
-                            $validatedRecord = WebauthnHelper::getAssertionValidator()->check(
-                                $credentialRecord,
-                                $publicKeyCredential->response,
-                                $requestOptions,
-                                $this->webauthnConfig->getRpId($this->serverRequest),
-                                $credentialRecord->userHandle
-                            );
-
-                            $passkey->setCounter($validatedRecord->counter);
-                            $passkey->save();
-
-                            $this->userInfo = [
-                                'user_id' => $administrator->getId(),
-                                'scope' => null,
-                            ];
-
-                            $isValid = true;
-                        }
-                    } catch (\Throwable $e) {
-                        $oauth2Response->setError(401, 'invalid_grant', 'Passkey validation failed: ' . $e->getMessage());
-                    }
-                }
-            }
+        if ($administrator === null) {
+            $oauth2Response->setError(401, 'invalid_grant', 'Passkey refused');
+        } else {
+            $this->userInfo = [
+                'user_id' => $administrator->getId(),
+                'scope' => null,
+            ];
+            $isValid = true;
         }
 
         return $isValid;

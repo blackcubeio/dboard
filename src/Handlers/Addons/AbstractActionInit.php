@@ -11,7 +11,7 @@ declare(strict_types=1);
 namespace Blackcube\Dboard\Handlers\Addons;
 
 use Blackcube\Bleet\Bleet;
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\DialogType;
 use Blackcube\Bleet\Enums\UiColor;
 use Blackcube\Bleet\Helper\AureliaCommunication;
@@ -99,7 +99,7 @@ abstract class AbstractActionInit extends AbstractBaseHandler
             ])->getBody();
 
             $response = $this->renderJson([
-                ...AureliaCommunication::dialog(DialogAction::Keep),
+                ...AureliaCommunication::dialog(DialogResponseAction::Keep),
                 ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Modal)
                     ->title($this->getTitle())
                     ->color($this->getColor()->value)

@@ -56,7 +56,7 @@ use Yiisoft\Translator\TranslatorInterface;
             <?php echo Html::form()->close(); ?>
 
             <div class="dboard-surface p-4">
-                <bleet-ajaxify id="elasticschemas-list">
+                <blak-ajaxify id="elasticschemas-list">
                 <?php
                     echo $this->render('ElasticSchemas/_list', [
                         'urlGenerator' => $urlGenerator,
@@ -68,7 +68,7 @@ use Yiisoft\Translator\TranslatorInterface;
                         'usedElasticSchemaIds' => $usedElasticSchemaIds,
                     ]);
                 ?>
-                </bleet-ajaxify>
+                </blak-ajaxify>
             </div>
 
             <div class="mt-6">

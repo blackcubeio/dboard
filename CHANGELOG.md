@@ -6,10 +6,40 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- The passkeys are the ones of `blackcube/webauthn`: `Services\PasskeyCeremonies` and `Models\Passkey` extend its
+  abstract classes, its challenges are single-use and kept in the cache of the application (the session when it has none), the
+  login signature is checked against the challenge the server issued. The routes are
+  `POST <prefix>/account/{id}/passkeys/challenge`, `POST <prefix>/auth/passkeys/challenge` and
+  `POST <prefix>/auth/passkeys/token`; `POST <prefix>/auth/challenges` is gone. The relying party is configured in the
+  `blackcube/webauthn` params; the `webauthn` block of the dboard params is gone.
+- `M100000000010UpgradePasskeys` brings the passkey tables to the columns of `blackcube/webauthn`: the enrolled passkeys
+  keep working. It drops the foreign key from `passkeys.aaguid` to `passkeyDevices`: a passkey whose authenticator model
+  is missing from the catalogue was refused at its enrolment.
+- `dboard:refreshDevices` replaces `dboard:refreshAaguid`.
+- The browser side is `@blackcube/aurelia-kit`, `@blackcube/aurelia-api` and the bridges in 1.0, with
+  `@blackcube/aurelia-webauthn`: the `blak-*` names, `dboard-passkey-enrol` and `dboard-passkey-login` instead of
+  `dboard-attach-device` and `dboard-login-device`, `[data-passkey-login="block"]` instead of
+  `[data-login-device="block"]`.
+- The dialog responses use `Bleet\Enums\DialogResponseAction`, the name of the enum in `blackcube/bleet` (it was
+  `DialogAction`).
+- The handlers run the pipeline of `blackcube/handler`: `AbstractModelHandler` and `AbstractIndex` extend
+  `AbstractPipelineHandler`, a screen implements `process(): Output` instead of `handleMethod()` and
+  `prepareOutputData(): array`, `setup()` replaces `setupAction()`; a missing entity answers `OutputType::Status`, an
+  AJAX handler answers an exception in `prepareErrorOutput()`, the exports answer `OutputType::Download`.
+  `AbstractPageHandler` and `AbstractSessionAjaxHandler` are gone: a page handler extends `AbstractModelHandler`.
+- The drag and drop attributes and `dboard-passkey-enrol` publish the answer of the server with
+  `publishToastAndAjaxify()` of `@blackcube/aurelia-kit`.
+
 - Declares the packages its code uses and used to receive through other dependencies: `psr/clock`, `psr/http-message`,
   `psr/http-server-handler`, `psr/http-server-middleware`, `psr/log`, `yiisoft/data-response`, `yiisoft/html`,
   `yiisoft/http`, `yiisoft/validator`.
 - Requires `yiisoft/event-dispatcher`, which the models use through `EventsTrait`; it was only a development dependency.
+
+### Removed
+
+- `Components\WebauthnHelper`, `Services\WebauthnConfig`, `Services\PasskeyService`, `Models\PasskeyDevice` (the one
+  of `blackcube/webauthn` takes its place), `Commands\RefreshAaguidCommand`, the handlers `Authentication\Challenges`
+  and `Passkeys\*` (no route reached the latter), the `web-auth/webauthn-lib` dependency.
 
 ## [1.1.1] - 2026-12-03
 

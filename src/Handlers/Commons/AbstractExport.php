@@ -11,11 +11,12 @@ declare(strict_types=1);
 namespace Blackcube\Dboard\Handlers\Commons;
 
 use Blackcube\Dboard\DboardConfig;
+use Blackcube\Handler\Output;
+use Blackcube\Handler\OutputType;
 use Blackcube\Dboard\Components\ActionModel;
 use Blackcube\Dcore\Services\MapperService;
 use Psr\Log\LoggerInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
-use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Yiisoft\Aliases\Aliases;
 use Yiisoft\DataResponse\ResponseFactory\JsonResponseFactory;
@@ -34,6 +35,11 @@ use Yiisoft\Yii\View\Renderer\WebViewRenderer;
  */
 abstract class AbstractExport extends AbstractAjaxHandler
 {
+    /**
+     * Content of the export file, set by process() and served by download().
+     */
+    protected ?string $exportContent = null;
+
     /**
      * Returns the model class to export.
      *
@@ -126,38 +132,25 @@ abstract class AbstractExport extends AbstractAjaxHandler
     }
 
     /**
-     * {@inheritdoc}
+     * Answers the export file as a download; its content is served by download().
      */
-    protected function prepareOutputData(): array
+    protected function process(): Output
     {
         $file = $this->generateExportFile();
+        $this->exportContent = $file['content'];
 
-        return [
-            'type' => 'download',
-            'content' => $file['content'],
+        return new Output(OutputType::Download, [
             'filename' => $file['filename'],
             'mimeType' => $file['mimeType'],
-        ];
+        ]);
     }
 
     /**
      * {@inheritdoc}
      */
-    protected function output(array $outputData): ResponseInterface
+    protected function download(): ?string
     {
-        if (($outputData['type'] ?? null) === 'download') {
-            $exportResponse = $this->downloadContent(
-                $outputData['content'],
-                $outputData['filename'],
-                [
-                    'mimeType' => $outputData['mimeType'],
-                ]
-            );
-        } else {
-            $exportResponse = parent::output($outputData);
-        }
-
-        return $exportResponse;
+        return $this->exportContent;
     }
 
     /**

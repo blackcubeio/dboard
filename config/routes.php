@@ -25,8 +25,10 @@ use Blackcube\Dboard\Handlers\Dashboard\Index as DashboardIndex;
 use Blackcube\Dboard\Handlers\Search\Index as SearchIndex;
 use Blackcube\Dboard\Handlers\Account\Index as AccountIndex;
 use Blackcube\Dboard\Handlers\Account\Passkeys as AccountPasskeys;
+use Blackcube\Dboard\Handlers\Account\PasskeysChallenge as AccountPasskeysChallenge;
 use Blackcube\Dboard\Handlers\Account\PasskeysInit as AccountPasskeysInit;
-use Blackcube\Dboard\Handlers\Authentication\Challenges as AuthChallenges;
+use Blackcube\Dboard\Handlers\Authentication\PasskeyChallenge as AuthPasskeyChallenge;
+use Blackcube\Dboard\Handlers\Authentication\PasskeyToken as AuthPasskeyToken;
 use Blackcube\Dboard\Handlers\Authentication\Token as AuthToken;
 use Blackcube\Dboard\Handlers\Administrators\Create as AdministratorsCreate;
 use Blackcube\Dboard\Handlers\Administrators\Delete as AdministratorsDelete;
@@ -277,6 +279,9 @@ return [
                     Route::get('/{id:\d+}/passkeys[/]')
                         ->action(AccountPasskeysInit::class)
                         ->name('dboard.account.passkeys.init'),
+                    Route::post('/{id:\d+}/passkeys/challenge')
+                        ->action(AccountPasskeysChallenge::class)
+                        ->name('dboard.account.passkeys.challenge'),
                     Route::methods([
                         'POST',
                         'DELETE',
@@ -287,10 +292,12 @@ return [
                 ),
             Group::create('/auth')
                 ->routes(
-                    Route::post('/challenges')
-                        ->middleware(JwtAuthMiddleware::optional())
-                        ->action(AuthChallenges::class)
-                        ->name('dboard.auth.challenges'),
+                    Route::post('/passkeys/challenge')
+                        ->action(AuthPasskeyChallenge::class)
+                        ->name('dboard.auth.passkeys.challenge'),
+                    Route::post('/passkeys/token')
+                        ->action(AuthPasskeyToken::class)
+                        ->name('dboard.auth.passkeys.token'),
                     Route::post('/token')
                         ->action(AuthToken::class)
                         ->name('dboard.auth.token'),

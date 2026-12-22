@@ -12,9 +12,10 @@ namespace Blackcube\Dboard\Handlers\Commons;
 
 use Blackcube\Dboard\Components\ActionModel;
 use Blackcube\Dboard\DboardConfig;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Bleet\Bleet;
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\DialogType;
 use Blackcube\Bleet\Enums\UiLevel;
 use Blackcube\Bleet\Helper\AureliaCommunication;
@@ -148,9 +149,22 @@ abstract class AbstractDelete extends AbstractAjaxHandler
     }
 
     /**
+     * Returns the toast message shown once the entity is deleted.
+     * Override this method to give the entity its own translated message.
+     *
+     * @return string The success message
+     */
+    protected function getSuccessMessage(): string
+    {
+        return $this->translator->translate('Element "{name}" has been deleted.', [
+            'name' => $this->getModelName(),
+        ], 'dboard-common');
+    }
+
+    /**
      * {@inheritdoc}
      */
-    protected function handleMethod(): void
+    protected function process(): Output
     {
         if ($this->request->getMethod() === Method::DELETE) {
             $model = $this->models['main'];
@@ -169,42 +183,20 @@ abstract class AbstractDelete extends AbstractAjaxHandler
             $this->fileService->deleteDirectory($this->fileService->getDefaultAlias() . '/' . $entityPath);
             $this->afterDelete(false);
         }
-    }
 
-    /**
-     * Returns the toast message shown once the entity is deleted.
-     * Override this method to give the entity its own translated message.
-     *
-     * @return string The success message
-     */
-    protected function getSuccessMessage(): string
-    {
-        return $this->translator->translate('Element "{name}" has been deleted.', [
-            'name' => $this->getModelName(),
-        ], 'dboard-common');
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    protected function prepareOutputData(): array
-    {
         if ($this->request->getMethod() === Method::DELETE) {
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::dialog(DialogAction::Close),
-                    ...AureliaCommunication::ajaxify(
-                        $this->getListId(),
-                        $this->urlGenerator->generate($this->getListRoute())
-                    ),
-                    ...AureliaCommunication::toast(
-                        $this->translator->translate('Success', category: 'dboard-common'),
-                        $this->getSuccessMessage(),
-                        UiLevel::Success
-                    ),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::dialog(DialogResponseAction::Close),
+                ...AureliaCommunication::ajaxify(
+                    $this->getListId(),
+                    $this->urlGenerator->generate($this->getListRoute())
+                ),
+                ...AureliaCommunication::toast(
+                    $this->translator->translate('Success', category: 'dboard-common'),
+                    $this->getSuccessMessage(),
+                    UiLevel::Success
+                ),
+            ]);
         } else {
             $content = (string) $this->renderPartial('Commons/_delete-content', [
                 'modelName' => $this->getModelName(),
@@ -216,19 +208,16 @@ abstract class AbstractDelete extends AbstractAjaxHandler
                 ),
             ])->getBody();
 
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::dialog(DialogAction::Keep),
-                    ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Modal)
-                        ->title($this->translator->translate('Deletion', category: 'dboard-common'))
-                        ->danger()
-                        ->content($content)
-                        ->render()),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::dialog(DialogResponseAction::Keep),
+                ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Modal)
+                    ->title($this->translator->translate('Deletion', category: 'dboard-common'))
+                    ->danger()
+                    ->content($content)
+                    ->render()),
+            ]);
         }
 
-        return $outputData;
+        return $output;
     }
 }

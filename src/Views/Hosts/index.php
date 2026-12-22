@@ -56,7 +56,7 @@ use Yiisoft\Translator\TranslatorInterface;
             <?php echo Html::form()->close(); ?>
 
             <div class="dboard-surface p-4">
-                <bleet-ajaxify id="hosts-list">
+                <blak-ajaxify id="hosts-list">
                 <?php
                     echo $this->render('Hosts/_list', [
                         'urlGenerator' => $urlGenerator,
@@ -68,7 +68,7 @@ use Yiisoft\Translator\TranslatorInterface;
                         'usedHostIds' => $usedHostIds,
                     ]);
                 ?>
-                </bleet-ajaxify>
+                </blak-ajaxify>
             </div>
 
             <div class="mt-6">

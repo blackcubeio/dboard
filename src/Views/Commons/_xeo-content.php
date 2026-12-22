@@ -99,12 +99,12 @@ $llmRefreshUrl = $llmRefreshUrl ?? '';
                         ->secondary()
                         ->render(); ?>
                 </div>
-                <bleet-ajaxify id="xeo-suggest">
+                <blak-ajaxify id="xeo-suggest">
                 <?php echo $this->render('Commons/_xeo-suggest-content', [
                     'formModel' => $formModel,
                     'fileEndpoints' => $fileEndpoints,
                 ]); ?>
-                </bleet-ajaxify>
+                </blak-ajaxify>
 
                 <div>
                     <?php echo Bleet::label('', $formModel, 'canonicalSlugId')->secondary()->render(); ?>
@@ -123,14 +123,14 @@ $llmRefreshUrl = $llmRefreshUrl ?? '';
         <!-- LLMs Section -->
         <div class="border-t border-secondary-200 pt-6">
             <h4 class="text-sm font-semibold text-secondary-900 mb-4"><?php echo $translator->translate('LLMs', category: 'dboard-common'); ?></h4>
-            <bleet-ajaxify id="xeo-llm" url="<?php echo $llmRefreshUrl; ?>">
+            <blak-ajaxify id="xeo-llm" url="<?php echo $llmRefreshUrl; ?>">
             <?php echo $this->render('Commons/_xeo-llm-content', [
                     'llmMenu' => $llmMenu,
                     'categories' => $llmCategories,
                     'linkFormModel' => $llmLinkFormModel,
                     'llmRefreshUrl' => $llmRefreshUrl,
             ]); ?>
-            </bleet-ajaxify>
+            </blak-ajaxify>
         </div>
         <!-- Authors Section (E-E-A-T) -->
         <div class="border-t border-secondary-200 pt-6">

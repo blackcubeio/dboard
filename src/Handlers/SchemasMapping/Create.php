@@ -14,9 +14,9 @@ use Blackcube\Dcore\Enums\ElasticSchemaKind;
 use Blackcube\Dcore\Models\ElasticSchema;
 use Blackcube\Dcore\Models\SchemaSchema;
 use Blackcube\Dboard\Handlers\Commons\AbstractCreate;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Dboard\Models\Forms\SchemaSchemaForm;
-use Psr\Http\Message\ResponseInterface;
 use Yiisoft\Router\CurrentRoute;
 
 /**
@@ -48,7 +48,7 @@ class Create extends AbstractCreate
      * Override: pivot table has uninitialized int PKs on new instance,
      * so we initialize them to 0 before bridging.
      */
-    protected function setupAction(): ?ResponseInterface
+    protected function setup(): ?Output
     {
         $actionModels = $this->getActionModels();
 
@@ -70,16 +70,18 @@ class Create extends AbstractCreate
         return null;
     }
 
-    protected function prepareOutputData(): array
+    protected function prepareOutputData(Output $output): Output
     {
-        $outputData = parent::prepareOutputData();
+        $output = parent::prepareOutputData($output);
 
-        if ($outputData['type'] === OutputType::Render->value) {
-            $outputData['data']['regularOptions'] = $this->getRegularOptions();
-            $outputData['data']['xeoOptions'] = $this->getXeoOptions();
+        if ($output->getType() === OutputType::Render) {
+            $output = $output->withMergedParams([
+                'regularOptions' => $this->getRegularOptions(),
+                'xeoOptions' => $this->getXeoOptions(),
+            ]);
         }
 
-        return $outputData;
+        return $output;
     }
 
     private function getRegularOptions(): array

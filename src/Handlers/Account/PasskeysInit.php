@@ -12,14 +12,14 @@ namespace Blackcube\Dboard\Handlers\Account;
 
 use Blackcube\Dboard\Handlers\Commons\AbstractAjaxHandler;
 use Blackcube\Dboard\Components\ActionModel;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Dboard\Models\Administrator;
 use Blackcube\Dboard\Models\Passkey;
 use Blackcube\Bleet\Bleet;
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\DialogType;
 use Blackcube\Bleet\Helper\AureliaCommunication;
-use Psr\Http\Message\ResponseInterface;
 use Yiisoft\ActiveRecord\ActiveQueryInterface;
 use Yiisoft\Http\Status;
 use Yiisoft\Router\CurrentRoute;
@@ -47,14 +47,16 @@ class PasskeysInit extends AbstractAjaxHandler
         ];
     }
 
-    protected function setupAction(): ?ResponseInterface
+    protected function setup(): ?Output
     {
-        $setupResponse = parent::setupAction();
-        if ($setupResponse === null) {
+        $setupOutput = parent::setup();
+        if ($setupOutput === null) {
             $currentUserId = $this->request->getAttribute('userId');
             $administrator = $this->models['main'];
             if ($currentUserId === null || $currentUserId !== $administrator->getId()) {
-                $setupResponse = $this->responseFactory->createResponse(Status::NOT_FOUND);
+                $setupOutput = new Output(OutputType::Status, [
+                    'status' => Status::NOT_FOUND,
+                ]);
             } else {
                 $this->passkeysQuery = Passkey::query()
                     ->with('passkeyDevice')
@@ -69,27 +71,22 @@ class PasskeysInit extends AbstractAjaxHandler
             }
         }
 
-        return $setupResponse;
+        return $setupOutput;
     }
 
-    protected function handleMethod(): void
-    {
-    }
-
-    protected function prepareOutputData(): array
+    /**
+     * {@inheritdoc}
+     */
+    protected function process(): Output
     {
         $administrator = $this->models['main'];
 
         if ($this->isAjaxify() === true) {
-            $outputData = [
-                'type' => OutputType::Partial->value,
-                'view' => 'Account/_passkeys-list-content',
-                'data' => [
-                    'administrator' => $administrator,
-                    'passkeysQuery' => $this->passkeysQuery,
-                    'urlGenerator' => $this->urlGenerator,
-                ],
-            ];
+            $output = new Output(OutputType::Partial, [
+                'administrator' => $administrator,
+                'passkeysQuery' => $this->passkeysQuery,
+                'urlGenerator' => $this->urlGenerator,
+            ], 'Account/_passkeys-list-content');
         } else {
             $content = (string) $this->renderPartial('Account/_passkeys-content', [
                 'administrator' => $administrator,
@@ -98,19 +95,16 @@ class PasskeysInit extends AbstractAjaxHandler
                 'currentRoute' => $this->currentRoute,
             ])->getBody();
 
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::dialog(DialogAction::Keep),
-                    ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Drawer)
-                        ->title($this->translator->translate('Passkeys', category: 'dboard-modules'))
-                        ->primary()
-                        ->content($content)
-                        ->render()),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::dialog(DialogResponseAction::Keep),
+                ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Drawer)
+                    ->title($this->translator->translate('Passkeys', category: 'dboard-modules'))
+                    ->primary()
+                    ->content($content)
+                    ->render()),
+            ]);
         }
 
-        return $outputData;
+        return $output;
     }
 }

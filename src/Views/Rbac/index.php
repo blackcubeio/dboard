@@ -26,12 +26,12 @@ use Yiisoft\Translator\TranslatorInterface;
             <?php echo Widgets::pageHeading($translator->translate('RBAC', category: 'dboard-modules'))->render(); ?>
 
             <div class="dboard-surface p-4">
-                <bleet-ajaxify id="rbac-status">
+                <blak-ajaxify id="rbac-status">
                     <?php echo $this->render('Rbac/_status', [
                         'isInSync' => $isInSync,
                         'urlGenerator' => $urlGenerator,
                         'currentRoute' => $currentRoute,
                     ]); ?>
-                </bleet-ajaxify>
+                </blak-ajaxify>
             </div>
         </main>

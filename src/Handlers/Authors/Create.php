@@ -14,6 +14,7 @@ use Blackcube\Dcore\Models\Author;
 use Blackcube\Dcore\Services\FileService;
 use Blackcube\Dboard\DboardConfig;
 use Blackcube\Dboard\Handlers\Commons\AbstractCreate;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Dboard\Models\Forms\AuthorForm;
 use Psr\Http\Message\ResponseFactoryInterface;
@@ -77,16 +78,18 @@ class Create extends AbstractCreate
         }
     }
 
-    protected function prepareOutputData(): array
+    protected function prepareOutputData(Output $output): Output
     {
-        $outputData = parent::prepareOutputData();
-        if (($outputData['type'] ?? null) === OutputType::Render->value) {
-            $outputData['data']['fileEndpoints'] = [
-                'upload' => $this->urlGenerator->generate('dboard.authors.files.upload'),
-                'preview' => $this->urlGenerator->generate('dboard.authors.files.preview'),
-                'delete' => $this->urlGenerator->generate('dboard.authors.files.delete'),
-            ];
+        $output = parent::prepareOutputData($output);
+        if ($output->getType() === OutputType::Render) {
+            $output = $output->withMergedParams([
+                'fileEndpoints' => [
+                    'upload' => $this->urlGenerator->generate('dboard.authors.files.upload'),
+                    'preview' => $this->urlGenerator->generate('dboard.authors.files.preview'),
+                    'delete' => $this->urlGenerator->generate('dboard.authors.files.delete'),
+                ],
+            ]);
         }
-        return $outputData;
+        return $output;
     }
 }

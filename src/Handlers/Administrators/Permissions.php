@@ -14,16 +14,16 @@ use Blackcube\Dboard\DboardConfig;
 use Blackcube\Dboard\Handlers\Commons\AbstractAjaxHandler;
 use Blackcube\Dboard\Components\ActionModel;
 use Blackcube\Dboard\Components\Rbac;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Dboard\Models\Administrator;
 use Blackcube\Dboard\Models\Forms\PermissionForm;
 use Blackcube\Bleet\Bleet;
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\DialogType;
 use Blackcube\Bleet\Enums\UiLevel;
 use Blackcube\Bleet\Helper\AureliaCommunication;
 use Psr\Http\Message\ResponseFactoryInterface;
-use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerInterface;
 use Yiisoft\Aliases\Aliases;
 use Yiisoft\DataResponse\ResponseFactory\JsonResponseFactory;
@@ -89,10 +89,10 @@ class Permissions extends AbstractAjaxHandler
         ];
     }
 
-    protected function setupAction(): ?ResponseInterface
+    protected function setup(): ?Output
     {
-        $setupResponse = parent::setupAction();
-        if ($setupResponse === null) {
+        $setupOutput = parent::setup();
+        if ($setupOutput === null) {
             $administrator = $this->models['main'];
             $userId = (string) $administrator->getId();
 
@@ -123,10 +123,13 @@ class Permissions extends AbstractAjaxHandler
             $this->roles = Rbac::getAllRoles();
         }
 
-        return $setupResponse;
+        return $setupOutput;
     }
 
-    protected function handleMethod(): void
+    /**
+     * {@inheritdoc}
+     */
+    protected function process(): Output
     {
         if ($this->request->getMethod() === Method::POST) {
             if ($this->canAssign === false) {
@@ -166,18 +169,12 @@ class Permissions extends AbstractAjaxHandler
 
             $this->saved = true;
         }
-    }
 
-    protected function prepareOutputData(): array
-    {
         if ($this->saved === true) {
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::dialog(DialogAction::Close),
-                    ...AureliaCommunication::toast($this->translator->translate('Success', category: 'dboard-modules'), $this->translator->translate('Permissions updated.', category: 'dboard-modules'), UiLevel::Success),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::dialog(DialogResponseAction::Close),
+                ...AureliaCommunication::toast($this->translator->translate('Success', category: 'dboard-modules'), $this->translator->translate('Permissions updated.', category: 'dboard-modules'), UiLevel::Success),
+            ]);
         } else {
             $administrator = $this->models['main'];
 
@@ -199,19 +196,16 @@ class Permissions extends AbstractAjaxHandler
                 ),
             ])->getBody();
 
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::dialog(DialogAction::Keep),
-                    ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Drawer)
-                        ->title('Permissions')
-                        ->primary()
-                        ->content($content)
-                        ->render()),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::dialog(DialogResponseAction::Keep),
+                ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Drawer)
+                    ->title('Permissions')
+                    ->primary()
+                    ->content($content)
+                    ->render()),
+            ]);
         }
 
-        return $outputData;
+        return $output;
     }
 }
