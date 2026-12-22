@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -19,7 +19,7 @@ use Yiisoft\Router\Group;
  * dboard mounts it inside its own '/dboard' group, as it comes for a module declared in
  * 'blackcube/dboard' => 'modules', behind AddonRoutingMiddleware for an add-on.
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */

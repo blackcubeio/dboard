@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -34,7 +34,7 @@ use Yiisoft\Yii\View\Renderer\WebViewRenderer;
  * Confirmation modal (GET) of an action on an add-on. The confirm form POSTs to the same
  * path, handled by the matching action handler. 404 when the action is not open on the add-on.
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */

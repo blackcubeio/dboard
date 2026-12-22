@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -30,7 +30,7 @@ use Yiisoft\Http\Method;
  * - POST: returns JSON with ajaxify event (triggers <blak-ajaxify> refresh) + toast
  * - GET:  runs suggest algorithm, returns HTML partial (called by <blak-ajaxify> component)
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */

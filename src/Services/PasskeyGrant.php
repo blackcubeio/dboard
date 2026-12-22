@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -22,7 +22,7 @@ use Psr\Http\Message\ServerRequestInterface;
  * (@blackcube/aurelia-webauthn), the ceremonies of blackcube/webauthn verify them, and the administrator who owns
  * the passkey must be active. One refusal message whatever the reason: the reason goes to the log of the ceremonies.
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */

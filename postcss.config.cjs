@@ -2,7 +2,7 @@
  * postcss.config.js
  *
  * @author Philippe Gaultier <philippe@blackcube.io>
- * @copyright 2010-2026 Blackcube
+ * @copyright 2010-2027 Blackcube
  */
 
 module.exports = () => {
