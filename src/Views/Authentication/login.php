@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -62,7 +62,7 @@ $passkeyLoginAttributes = Aurelia::attributesCustomAttribute([
         <div class="bg-veil absolute inset-0" aria-hidden="true"></div>
         <div class="relative flex items-center gap-3">
             <div class="flex size-9 items-center justify-center rounded-lg bg-white/10 text-white">
-                <?php echo Bleet::svg()->logo('blackcube')->addClass('size-5'); ?>
+                <?php echo Bleet::icon()->logo('blackcube')->addClass('size-5'); ?>
             </div>
             <span class="text-xl font-semibold tracking-tight text-white">Dboard</span>
         </div>
@@ -77,7 +77,7 @@ $passkeyLoginAttributes = Aurelia::attributesCustomAttribute([
         <div class="w-full max-w-sm">
             <div class="mb-10 flex items-center gap-2.5 lg:hidden">
                 <div class="flex size-8 items-center justify-center rounded-lg bg-primary-950 text-white dark:bg-white/10">
-                    <?php echo Bleet::svg()->logo('blackcube')->addClass('size-4'); ?>
+                    <?php echo Bleet::icon()->logo('blackcube')->addClass('size-4'); ?>
                 </div>
                 <span class="text-lg font-semibold tracking-tight text-secondary-950 dark:text-white">Dboard</span>
             </div>

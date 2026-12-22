@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -120,7 +120,7 @@ $menuItemClasses = [
             'class' => 'flex items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-400',
         ]); ?>
             <span class="flex size-7 items-center justify-center rounded-md bg-white/10 text-white">
-                <?php echo Bleet::svg()->logo('blackcube')->addClass('size-4'); ?>
+                <?php echo Bleet::icon()->logo('blackcube')->addClass('size-4'); ?>
             </span>
             <span class="text-base font-semibold tracking-tight text-white">Dboard</span>
         <?php echo Html::closeTag('a'); ?>

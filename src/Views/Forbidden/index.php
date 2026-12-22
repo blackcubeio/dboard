@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -29,7 +29,7 @@ $backLabel = $translator->translate('Back to login', category: 'dboard-common');
     <div class="w-full max-w-md text-center">
         <div class="mb-6 flex justify-center">
             <div class="rounded-xl bg-primary-950 p-2 text-white dark:bg-white/10">
-                <?php echo Bleet::svg()->logo('blackcube')->addClass('size-12')->render(); ?>
+                <?php echo Bleet::icon()->logo('blackcube')->addClass('size-12')->render(); ?>
             </div>
         </div>
         <?php echo Html::tag('h1', Html::encode($title), [
