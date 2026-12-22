@@ -42,7 +42,7 @@ All request handlers extend a base hierarchy:
 | `AbstractBaseHandler` | Foundation on `Blackcube\Handler\AbstractHandler` (`blackcube/handler`): render, redirect, JSON, download, AJAX detection; adds `DboardConfig` and the translator |
 | `AbstractModelHandler` | The pipeline of `blackcube/handler` (`setup → setupMethod → process → prepareOutputData → output`), model loading via `ActionModel`, form data binding |
 | `AbstractAjaxHandler` | The same pipeline, an exception answered as an error toast |
-| `AbstractSessionHandler` | Session support mixin |
+| `AbstractSessionHandler` | `AbstractBaseHandler` with the session and the current route |
 | `AbstractIndex` | List pages with search + pagination, on the pipeline of `blackcube/handler` |
 
 Specialized abstract handlers:
@@ -125,7 +125,7 @@ The popovers, the dialog frames and the JSON Schema editor come from `blackcube/
 | `ReorderMode` | `MoveUp`, `MoveDown`, `Dnd` |
 | `TreePosition` | `Before`, `Into`, `After` |
 
-The output types come from `blackcube/handler` (`Blackcube\Handler\OutputType`); the dboard pipeline handles `Render`, `Partial`, `Json` and `Redirect`.
+The output types come from `blackcube/handler` (`Blackcube\Handler\OutputType`); the dboard pipeline handles `Render`, `Partial`, `Json`, `Redirect`, `Status` (the `404` of a missing entity) and `Download` (the exports).
 
 ### Helpers
 

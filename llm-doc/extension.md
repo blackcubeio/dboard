@@ -28,7 +28,7 @@
 | Dialog protocol | `AureliaCommunication` arrays of `blackcube/bleet` (`dialog`, `dialogContent`, `ajaxify`, `toast`); the Aurelia side expects those keys |
 | Cookie names and flags | `access_token` / `refresh_token`, path = route prefix, `Lax`, `Secure`, access cookie not `HttpOnly` (`JwtAuthMiddleware.php:52-53`, `:197-215`) |
 | Token TTLs of the `dboard` population | 1 h access; refresh 15 days in `refreshAccessToken()` (`:279-280`), 1 day (`86400`) in the `Authentication\Token` and `Login` handlers (`src/Handlers/Authentication/Token.php:83-84`, `Login.php:69-70`) |
-| Population grants | `authorization_code` + `refresh_token`, public clients, PKCE (`src/Services/Population.php:70-73`, `src/Handlers/Oauth/Register.php:32-33`) |
+| Population grants | `authorization_code` + `refresh_token`, public clients, PKCE (`src/Services/Population.php:70-73`, `src/Handlers/Oauth/Register.php:42-43`) |
 | Permission naming | `PREFIX:ACTION` / `PREFIX:MANAGER` / `ADMIN`: `RbacInitializer` and `Rbac::getRolePermissions()` build the hierarchy by prefix |
 | Primary keys of the route | `['id']` unless `primaryKeys()` is overridden (`Parameters` use `domain` + `name`, global Xeo `hostId` + `kind`) |
 | Static view state | `ViewInjection` and `Widgets` keep static state for the request: one administrator, one sidebar per process |

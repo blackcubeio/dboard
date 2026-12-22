@@ -15,8 +15,8 @@ their relations populated, or `null` to let the view read the paginator itself.
 
 - `AbstractNodeIndex` (Contents, Tags) preloads `slug` (with its `host`) and
   `type` for every routable node — nothing to add per handler.
-- Flat listings (Menus, Slugs, LlmMenus) override `eagerLoad()` for their own
-  relations.
+- Flat listings (Menus, Slugs, LlmMenus, Types, Languages, Hosts, ElasticSchemas) override `eagerLoad()` for their
+  own relations.
 
 ### Adding eager-loading to a new list
 
