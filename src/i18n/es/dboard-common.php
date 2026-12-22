@@ -144,6 +144,7 @@ return [
     'Self' => 'Propio',
     'Settings' => 'Configuración',
     'Showing {begin} to {end} of {total} results' => 'Mostrando {begin} a {end} de {total} resultados',
+    'Simulation date' => 'Fecha de simulación',
     'Sitemap priority (0.0 to 1.0)' => 'Prioridad del sitemap (0.0 a 1.0)',
     'Slug / Sitemap' => 'Slug / Sitemap',
     'Slug and sitemap saved.' => 'Slug y sitemap guardados.',

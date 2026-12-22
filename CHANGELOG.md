@@ -9,6 +9,8 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 
 - The preview panel opens over the whole foot of the sidebar instead of overflowing past its left edge.
+- The preview date label and the label of the preview buttons follow the language of the interface;
+  `M100000000011AddPreviewTranslations` adds the date label to the translation tables.
 
 ## [2.0.1] - 2026-12-22
 

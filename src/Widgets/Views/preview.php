@@ -41,12 +41,13 @@ use Yiisoft\Html\Html;
         'focus-visible:outline-2',
         'focus-visible:outline-accent-400',
     ];
+    $previewLabel = $translator?->translate('Preview', category: 'dboard-common') ?? 'Preview';
     ?>
     <?php echo Bleet::button()
             ->icon('eye')
             ->outline()
             ->attribute('data-preview', 'toggle')
-            ->attribute('aria-label', 'Preview')
+            ->attribute('aria-label', $previewLabel)
             ->buttonClass(...$toggleClasses, ...[
                 'text-accent-300',
                 $active === true ? null : 'hidden',
@@ -55,7 +56,7 @@ use Yiisoft\Html\Html;
             ->icon('eye-slash')
             ->outline()
             ->attribute('data-preview', 'toggle')
-            ->attribute('aria-label', 'Preview')
+            ->attribute('aria-label', $previewLabel)
             ->buttonClass(...$toggleClasses, ...[
                 'text-secondary-400',
                 $active === true ? 'hidden' : null,

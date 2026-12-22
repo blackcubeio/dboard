@@ -71,7 +71,7 @@ class Preview extends Widget
         if ($this->user !== null) {
             $userId = (string) $this->user->getId();
             if ($this->rbacManager->userHasPermission($userId, Rbac::PERMISSION_SITE_PREVIEW) === true) {
-                $formModel = new PreviewForm();
+                $formModel = new PreviewForm(translator: $this->translator);
                 $formModel->setSimulateDate($this->simulateDate);
 
                 $params = [
