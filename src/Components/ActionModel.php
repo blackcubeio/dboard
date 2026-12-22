@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -19,7 +19,7 @@ use Yiisoft\Translator\TranslatorInterface;
  * Encapsulates the configuration for a model and its associated form model within an action.
  * Provides factory methods for creating model and form model instances.
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */

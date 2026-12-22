@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -14,6 +14,7 @@ use Blackcube\Dcore\Enums\ElasticSchemaKind;
 use Blackcube\Dcore\Models\ElasticSchema;
 use Blackcube\Dcore\Models\SchemaSchema;
 use Blackcube\Dboard\Handlers\Commons\AbstractEdit;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Dboard\Models\Forms\SchemaSchemaForm;
 use Yiisoft\Router\CurrentRoute;
@@ -21,7 +22,7 @@ use Yiisoft\Router\CurrentRoute;
 /**
  * SchemaSchema edit action.
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -42,16 +43,18 @@ class Edit extends AbstractEdit
         ];
     }
 
-    protected function prepareOutputData(): array
+    protected function prepareOutputData(Output $output): Output
     {
-        $outputData = parent::prepareOutputData();
+        $output = parent::prepareOutputData($output);
 
-        if ($outputData['type'] === OutputType::Render->value) {
-            $outputData['data']['regularOptions'] = $this->getRegularOptions();
-            $outputData['data']['xeoOptions'] = $this->getXeoOptions();
+        if ($output->getType() === OutputType::Render) {
+            $output = $output->withMergedParams([
+                'regularOptions' => $this->getRegularOptions(),
+                'xeoOptions' => $this->getXeoOptions(),
+            ]);
         }
 
-        return $outputData;
+        return $output;
     }
 
     private function getRegularOptions(): array

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -71,7 +71,7 @@ $this->beginPage()
                 <?php echo Html::closeTag('button'); ?>
                 <span class="flex items-center gap-2">
                     <span class="flex size-6 items-center justify-center rounded-md bg-primary-950 text-white dark:bg-white/10">
-                        <?php echo Bleet::svg()->logo('blackcube')->addClass('size-3.5'); ?>
+                        <?php echo Bleet::icon()->logo('blackcube')->addClass('size-3.5'); ?>
                     </span>
                     <span class="text-sm font-semibold tracking-tight text-secondary-900 dark:text-white">Dboard</span>
                 </span>

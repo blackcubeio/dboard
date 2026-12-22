@@ -3,31 +3,27 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
 
 namespace Blackcube\Dboard\Migrations;
 
-use Blackcube\Dboard\Services\PasskeyService;
 use Yiisoft\Db\Migration\MigrationBuilder;
 use Yiisoft\Db\Migration\RevertibleMigrationInterface;
 use Yiisoft\Db\Schema\Column\ColumnBuilder;
 
 /**
- * Creates the passkey devices and passkeys tables.
+ * Creates the passkey devices and passkeys tables; M100000000010UpgradePasskeys brings them to blackcube/webauthn
+ * and fills the devices.
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
 class M100000000001CreatePasskeys implements RevertibleMigrationInterface
 {
-    public function __construct(
-        private PasskeyService $passkeyService,
-    ) {}
-
     public function up(MigrationBuilder $b): void
     {
         $b->createTable('{{%passkeyDevices}}', [
@@ -84,14 +80,11 @@ class M100000000001CreatePasskeys implements RevertibleMigrationInterface
             'SET NULL',
             'CASCADE'
         );
-
-        $this->passkeyService->importAaguid();
     }
 
     public function down(MigrationBuilder $b): void
     {
         $b->dropTable('{{%passkeys}}');
         $b->dropTable('{{%passkeyDevices}}');
-        $this->passkeyService->cleanIcons();
     }
 }

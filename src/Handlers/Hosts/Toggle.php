@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -12,8 +12,9 @@ namespace Blackcube\Dboard\Handlers\Hosts;
 
 use Blackcube\Dcore\Models\Host;
 use Blackcube\Dboard\Handlers\Commons\AbstractToggle;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\UiLevel;
 use Blackcube\Bleet\Helper\AureliaCommunication;
 use Yiisoft\Router\CurrentRoute;
@@ -22,7 +23,7 @@ use Yiisoft\Router\CurrentRoute;
  * Host toggle action.
  * Host id=1 is protected and cannot be toggled.
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -41,24 +42,21 @@ class Toggle extends AbstractToggle
         ], 'dboard-modules');
     }
 
-    protected function prepareOutputData(): array
+    protected function prepareOutputData(Output $output): Output
     {
         if ($this->models['main']->getId() === 1) {
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::dialog(DialogAction::Close),
-                    ...AureliaCommunication::toast(
-                        $this->translator->translate('Error', category: 'dboard-modules'),
-                        $this->translator->translate('The default host cannot be modified.', category: 'dboard-modules'),
-                        UiLevel::Danger
-                    ),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::dialog(DialogResponseAction::Close),
+                ...AureliaCommunication::toast(
+                    $this->translator->translate('Error', category: 'dboard-modules'),
+                    $this->translator->translate('The default host cannot be modified.', category: 'dboard-modules'),
+                    UiLevel::Danger
+                ),
+            ]);
         } else {
-            $outputData = parent::prepareOutputData();
+            $output = parent::prepareOutputData($output);
         }
 
-        return $outputData;
+        return $output;
     }
 }

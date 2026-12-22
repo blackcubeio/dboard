@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
 
 namespace Blackcube\Dboard\Handlers\Addons;
 
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\UiLevel;
 use Blackcube\Bleet\Helper\AureliaCommunication;
 use Blackcube\Dboard\DboardConfig;
@@ -34,7 +34,7 @@ use Yiisoft\Yii\View\Renderer\WebViewRenderer;
  * AddonActivation, closes the dialog, reloads the list and toasts. 404 when the action is not
  * open on the add-on.
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -87,7 +87,7 @@ abstract class AbstractAction extends AbstractBaseHandler
             $this->act($id);
 
             $response = $this->renderJson([
-                ...AureliaCommunication::dialog(DialogAction::Close),
+                ...AureliaCommunication::dialog(DialogResponseAction::Close),
                 ...AureliaCommunication::ajaxify(
                     'addons-list',
                     $this->urlGenerator->generate('dboard.addons')

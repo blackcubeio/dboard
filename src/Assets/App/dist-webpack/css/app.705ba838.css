@@ -5,6 +5,11 @@
   :root, :host {
     --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+    --color-neutral-300: oklch(87% 0 none);
+    --color-neutral-400: oklch(70.8% 0 none);
+    --color-neutral-500: oklch(55.6% 0 none);
+    --color-neutral-600: oklch(43.9% 0 none);
+    --color-neutral-700: oklch(37.1% 0 none);
     --color-black: #000;
     --color-white: #fff;
     --spacing: 0.25rem;
@@ -1696,6 +1701,18 @@
   }
   .fill-warning-500 {
     fill: var(--color-warning-500);
+  }
+  .stroke-neutral-400 {
+    stroke: var(--color-neutral-400);
+  }
+  .stroke-neutral-500 {
+    stroke: var(--color-neutral-500);
+  }
+  .stroke-neutral-600 {
+    stroke: var(--color-neutral-600);
+  }
+  .stroke-neutral-700 {
+    stroke: var(--color-neutral-700);
   }
   .stroke-white {
     stroke: var(--color-white);
@@ -3990,6 +4007,15 @@
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-white) 10%, transparent);
     }
+  }
+  .dark\:stroke-neutral-300:where(.dark, .dark *) {
+    stroke: var(--color-neutral-300);
+  }
+  .dark\:stroke-neutral-400:where(.dark, .dark *) {
+    stroke: var(--color-neutral-400);
+  }
+  .dark\:stroke-neutral-600:where(.dark, .dark *) {
+    stroke: var(--color-neutral-600);
   }
   .dark\:text-danger-400:where(.dark, .dark *) {
     color: var(--color-danger-400);
@@ -6902,7 +6928,7 @@ div.jsoneditor-statusbar > .jsoneditor-curserinfo-label, div.jsoneditor-statusba
 .dark .divide-primary-300 > :not(:last-child) {
   border-color: color-mix(in oklab, white 10%, transparent);
 }
-.dark [bleet-popover] {
+.dark [data-popover-show] {
   background-color: var(--color-primary-800);
   border-color: color-mix(in oklab, white 15%, transparent);
   color: var(--color-secondary-100);
@@ -7111,259 +7137,259 @@ div.jsoneditor-statusbar > .jsoneditor-curserinfo-label, div.jsoneditor-statusba
 .dark .dboard-schema-editor .jsoneditor-value.jsoneditor-string {
   color: var(--color-success-400);
 }
-bleet-quilljs .ql-editor td {
+.ql-editor td {
   border-color: var(--color-secondary-900);
 }
-bleet-quilljs .ql-editor li[data-list=checked] > .ql-ui,
-bleet-quilljs .ql-editor li[data-list=unchecked] > .ql-ui {
+.ql-editor li[data-list=checked] > .ql-ui,
+.ql-editor li[data-list=unchecked] > .ql-ui {
   color: var(--color-secondary-500);
 }
-bleet-quilljs .ql-editor .ql-bg-black {
+.ql-editor .ql-bg-black {
   background-color: var(--color-secondary-900);
 }
-bleet-quilljs .ql-editor .ql-bg-red {
+.ql-editor .ql-bg-red {
   background-color: var(--color-danger-500);
 }
-bleet-quilljs .ql-editor .ql-bg-orange {
+.ql-editor .ql-bg-orange {
   background-color: var(--color-warning-500);
 }
-bleet-quilljs .ql-editor .ql-bg-yellow {
+.ql-editor .ql-bg-yellow {
   background-color: var(--color-accent-400);
 }
-bleet-quilljs .ql-editor .ql-bg-green {
+.ql-editor .ql-bg-green {
   background-color: var(--color-success-500);
 }
-bleet-quilljs .ql-editor .ql-bg-blue {
+.ql-editor .ql-bg-blue {
   background-color: var(--color-info-500);
 }
-bleet-quilljs .ql-editor .ql-bg-purple {
+.ql-editor .ql-bg-purple {
   background-color: #93f;
 }
-bleet-quilljs .ql-editor .ql-color-white {
+.ql-editor .ql-color-white {
   color: #fff;
 }
-bleet-quilljs .ql-editor .ql-color-red {
+.ql-editor .ql-color-red {
   color: var(--color-danger-500);
 }
-bleet-quilljs .ql-editor .ql-color-orange {
+.ql-editor .ql-color-orange {
   color: var(--color-warning-500);
 }
-bleet-quilljs .ql-editor .ql-color-yellow {
+.ql-editor .ql-color-yellow {
   color: var(--color-accent-400);
 }
-bleet-quilljs .ql-editor .ql-color-green {
+.ql-editor .ql-color-green {
   color: var(--color-success-500);
 }
-bleet-quilljs .ql-editor .ql-color-blue {
+.ql-editor .ql-color-blue {
   color: var(--color-info-500);
 }
-bleet-quilljs .ql-editor .ql-color-purple {
+.ql-editor .ql-color-purple {
   color: #93f;
 }
-bleet-quilljs .ql-editor.ql-blank::before {
+.ql-editor.ql-blank::before {
   color: rgba(0, 0, 0, 0.6);
 }
-bleet-quilljs .ql-snow.ql-toolbar button:hover,
- bleet-quilljs .ql-snow .ql-toolbar button:hover,
- bleet-quilljs .ql-snow.ql-toolbar button:focus,
- bleet-quilljs .ql-snow .ql-toolbar button:focus,
- bleet-quilljs .ql-snow.ql-toolbar button.ql-active,
- bleet-quilljs .ql-snow .ql-toolbar button.ql-active,
- bleet-quilljs .ql-snow.ql-toolbar .ql-picker-label:hover,
- bleet-quilljs .ql-snow .ql-toolbar .ql-picker-label:hover,
- bleet-quilljs .ql-snow.ql-toolbar .ql-picker-label.ql-active,
- bleet-quilljs .ql-snow .ql-toolbar .ql-picker-label.ql-active,
- bleet-quilljs .ql-snow.ql-toolbar .ql-picker-item:hover,
- bleet-quilljs .ql-snow .ql-toolbar .ql-picker-item:hover,
- bleet-quilljs .ql-snow.ql-toolbar .ql-picker-item.ql-selected,
- bleet-quilljs .ql-snow .ql-toolbar .ql-picker-item.ql-selected {
+.ql-snow.ql-toolbar button:hover,
+.ql-snow .ql-toolbar button:hover,
+.ql-snow.ql-toolbar button:focus,
+.ql-snow .ql-toolbar button:focus,
+.ql-snow.ql-toolbar button.ql-active,
+.ql-snow .ql-toolbar button.ql-active,
+.ql-snow.ql-toolbar .ql-picker-label:hover,
+.ql-snow .ql-toolbar .ql-picker-label:hover,
+.ql-snow.ql-toolbar .ql-picker-label.ql-active,
+.ql-snow .ql-toolbar .ql-picker-label.ql-active,
+.ql-snow.ql-toolbar .ql-picker-item:hover,
+.ql-snow .ql-toolbar .ql-picker-item:hover,
+.ql-snow.ql-toolbar .ql-picker-item.ql-selected,
+.ql-snow .ql-toolbar .ql-picker-item.ql-selected {
   color: var(--color-info-700);
 }
-bleet-quilljs .ql-snow.ql-toolbar button:hover .ql-fill,
- bleet-quilljs .ql-snow .ql-toolbar button:hover .ql-fill,
- bleet-quilljs .ql-snow.ql-toolbar button:focus .ql-fill,
- bleet-quilljs .ql-snow .ql-toolbar button:focus .ql-fill,
- bleet-quilljs .ql-snow.ql-toolbar button.ql-active .ql-fill,
- bleet-quilljs .ql-snow .ql-toolbar button.ql-active .ql-fill,
- bleet-quilljs .ql-snow.ql-toolbar .ql-picker-label:hover .ql-fill,
- bleet-quilljs .ql-snow .ql-toolbar .ql-picker-label:hover .ql-fill,
- bleet-quilljs .ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-fill,
- bleet-quilljs .ql-snow .ql-toolbar .ql-picker-label.ql-active .ql-fill,
- bleet-quilljs .ql-snow.ql-toolbar .ql-picker-item:hover .ql-fill,
- bleet-quilljs .ql-snow .ql-toolbar .ql-picker-item:hover .ql-fill,
- bleet-quilljs .ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-fill,
- bleet-quilljs .ql-snow .ql-toolbar .ql-picker-item.ql-selected .ql-fill,
- bleet-quilljs .ql-snow.ql-toolbar button:hover .ql-stroke.ql-fill,
- bleet-quilljs .ql-snow .ql-toolbar button:hover .ql-stroke.ql-fill,
- bleet-quilljs .ql-snow.ql-toolbar button:focus .ql-stroke.ql-fill,
- bleet-quilljs .ql-snow .ql-toolbar button:focus .ql-stroke.ql-fill,
- bleet-quilljs .ql-snow.ql-toolbar button.ql-active .ql-stroke.ql-fill,
- bleet-quilljs .ql-snow .ql-toolbar button.ql-active .ql-stroke.ql-fill,
- bleet-quilljs .ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke.ql-fill,
- bleet-quilljs .ql-snow .ql-toolbar .ql-picker-label:hover .ql-stroke.ql-fill,
- bleet-quilljs .ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-stroke.ql-fill,
- bleet-quilljs .ql-snow .ql-toolbar .ql-picker-label.ql-active .ql-stroke.ql-fill,
- bleet-quilljs .ql-snow.ql-toolbar .ql-picker-item:hover .ql-stroke.ql-fill,
- bleet-quilljs .ql-snow .ql-toolbar .ql-picker-item:hover .ql-stroke.ql-fill,
- bleet-quilljs .ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-stroke.ql-fill,
- bleet-quilljs .ql-snow .ql-toolbar .ql-picker-item.ql-selected .ql-stroke.ql-fill {
+.ql-snow.ql-toolbar button:hover .ql-fill,
+.ql-snow .ql-toolbar button:hover .ql-fill,
+.ql-snow.ql-toolbar button:focus .ql-fill,
+.ql-snow .ql-toolbar button:focus .ql-fill,
+.ql-snow.ql-toolbar button.ql-active .ql-fill,
+.ql-snow .ql-toolbar button.ql-active .ql-fill,
+.ql-snow.ql-toolbar .ql-picker-label:hover .ql-fill,
+.ql-snow .ql-toolbar .ql-picker-label:hover .ql-fill,
+.ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-fill,
+.ql-snow .ql-toolbar .ql-picker-label.ql-active .ql-fill,
+.ql-snow.ql-toolbar .ql-picker-item:hover .ql-fill,
+.ql-snow .ql-toolbar .ql-picker-item:hover .ql-fill,
+.ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-fill,
+.ql-snow .ql-toolbar .ql-picker-item.ql-selected .ql-fill,
+.ql-snow.ql-toolbar button:hover .ql-stroke.ql-fill,
+.ql-snow .ql-toolbar button:hover .ql-stroke.ql-fill,
+.ql-snow.ql-toolbar button:focus .ql-stroke.ql-fill,
+.ql-snow .ql-toolbar button:focus .ql-stroke.ql-fill,
+.ql-snow.ql-toolbar button.ql-active .ql-stroke.ql-fill,
+.ql-snow .ql-toolbar button.ql-active .ql-stroke.ql-fill,
+.ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke.ql-fill,
+.ql-snow .ql-toolbar .ql-picker-label:hover .ql-stroke.ql-fill,
+.ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-stroke.ql-fill,
+.ql-snow .ql-toolbar .ql-picker-label.ql-active .ql-stroke.ql-fill,
+.ql-snow.ql-toolbar .ql-picker-item:hover .ql-stroke.ql-fill,
+.ql-snow .ql-toolbar .ql-picker-item:hover .ql-stroke.ql-fill,
+.ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-stroke.ql-fill,
+.ql-snow .ql-toolbar .ql-picker-item.ql-selected .ql-stroke.ql-fill {
   fill: var(--color-info-700);
 }
-bleet-quilljs .ql-snow.ql-toolbar button:hover .ql-stroke,
- bleet-quilljs .ql-snow .ql-toolbar button:hover .ql-stroke,
- bleet-quilljs .ql-snow.ql-toolbar button:focus .ql-stroke,
- bleet-quilljs .ql-snow .ql-toolbar button:focus .ql-stroke,
- bleet-quilljs .ql-snow.ql-toolbar button.ql-active .ql-stroke,
- bleet-quilljs .ql-snow .ql-toolbar button.ql-active .ql-stroke,
- bleet-quilljs .ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke,
- bleet-quilljs .ql-snow .ql-toolbar .ql-picker-label:hover .ql-stroke,
- bleet-quilljs .ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-stroke,
- bleet-quilljs .ql-snow .ql-toolbar .ql-picker-label.ql-active .ql-stroke,
- bleet-quilljs .ql-snow.ql-toolbar .ql-picker-item:hover .ql-stroke,
- bleet-quilljs .ql-snow .ql-toolbar .ql-picker-item:hover .ql-stroke,
- bleet-quilljs .ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-stroke,
- bleet-quilljs .ql-snow .ql-toolbar .ql-picker-item.ql-selected .ql-stroke,
- bleet-quilljs .ql-snow.ql-toolbar button:hover .ql-stroke-miter,
- bleet-quilljs .ql-snow .ql-toolbar button:hover .ql-stroke-miter,
- bleet-quilljs .ql-snow.ql-toolbar button:focus .ql-stroke-miter,
- bleet-quilljs .ql-snow .ql-toolbar button:focus .ql-stroke-miter,
- bleet-quilljs .ql-snow.ql-toolbar button.ql-active .ql-stroke-miter,
- bleet-quilljs .ql-snow .ql-toolbar button.ql-active .ql-stroke-miter,
- bleet-quilljs .ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke-miter,
- bleet-quilljs .ql-snow .ql-toolbar .ql-picker-label:hover .ql-stroke-miter,
- bleet-quilljs .ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-stroke-miter,
- bleet-quilljs .ql-snow .ql-toolbar .ql-picker-label.ql-active .ql-stroke-miter,
- bleet-quilljs .ql-snow.ql-toolbar .ql-picker-item:hover .ql-stroke-miter,
- bleet-quilljs .ql-snow .ql-toolbar .ql-picker-item:hover .ql-stroke-miter,
- bleet-quilljs .ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-stroke-miter,
- bleet-quilljs .ql-snow .ql-toolbar .ql-picker-item.ql-selected .ql-stroke-miter {
+.ql-snow.ql-toolbar button:hover .ql-stroke,
+.ql-snow .ql-toolbar button:hover .ql-stroke,
+.ql-snow.ql-toolbar button:focus .ql-stroke,
+.ql-snow .ql-toolbar button:focus .ql-stroke,
+.ql-snow.ql-toolbar button.ql-active .ql-stroke,
+.ql-snow .ql-toolbar button.ql-active .ql-stroke,
+.ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke,
+.ql-snow .ql-toolbar .ql-picker-label:hover .ql-stroke,
+.ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-stroke,
+.ql-snow .ql-toolbar .ql-picker-label.ql-active .ql-stroke,
+.ql-snow.ql-toolbar .ql-picker-item:hover .ql-stroke,
+.ql-snow .ql-toolbar .ql-picker-item:hover .ql-stroke,
+.ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-stroke,
+.ql-snow .ql-toolbar .ql-picker-item.ql-selected .ql-stroke,
+.ql-snow.ql-toolbar button:hover .ql-stroke-miter,
+.ql-snow .ql-toolbar button:hover .ql-stroke-miter,
+.ql-snow.ql-toolbar button:focus .ql-stroke-miter,
+.ql-snow .ql-toolbar button:focus .ql-stroke-miter,
+.ql-snow.ql-toolbar button.ql-active .ql-stroke-miter,
+.ql-snow .ql-toolbar button.ql-active .ql-stroke-miter,
+.ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke-miter,
+.ql-snow .ql-toolbar .ql-picker-label:hover .ql-stroke-miter,
+.ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-stroke-miter,
+.ql-snow .ql-toolbar .ql-picker-label.ql-active .ql-stroke-miter,
+.ql-snow.ql-toolbar .ql-picker-item:hover .ql-stroke-miter,
+.ql-snow .ql-toolbar .ql-picker-item:hover .ql-stroke-miter,
+.ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-stroke-miter,
+.ql-snow .ql-toolbar .ql-picker-item.ql-selected .ql-stroke-miter {
   stroke: var(--color-info-700);
 }
 @media (pointer: coarse) {
-  bleet-quilljs .ql-snow.ql-toolbar button:hover:not(.ql-active),
-     bleet-quilljs .ql-snow .ql-toolbar button:hover:not(.ql-active) {
+  .ql-snow.ql-toolbar button:hover:not(.ql-active),
+     .ql-snow .ql-toolbar button:hover:not(.ql-active) {
     color: var(--color-secondary-600);
   }
-  bleet-quilljs .ql-snow.ql-toolbar button:hover:not(.ql-active) .ql-fill,
-     bleet-quilljs .ql-snow .ql-toolbar button:hover:not(.ql-active) .ql-fill,
-     bleet-quilljs .ql-snow.ql-toolbar button:hover:not(.ql-active) .ql-stroke.ql-fill,
-     bleet-quilljs .ql-snow .ql-toolbar button:hover:not(.ql-active) .ql-stroke.ql-fill {
+  .ql-snow.ql-toolbar button:hover:not(.ql-active) .ql-fill,
+     .ql-snow .ql-toolbar button:hover:not(.ql-active) .ql-fill,
+     .ql-snow.ql-toolbar button:hover:not(.ql-active) .ql-stroke.ql-fill,
+     .ql-snow .ql-toolbar button:hover:not(.ql-active) .ql-stroke.ql-fill {
     fill: var(--color-secondary-600);
   }
-  bleet-quilljs .ql-snow.ql-toolbar button:hover:not(.ql-active) .ql-stroke,
-     bleet-quilljs .ql-snow .ql-toolbar button:hover:not(.ql-active) .ql-stroke,
-     bleet-quilljs .ql-snow.ql-toolbar button:hover:not(.ql-active) .ql-stroke-miter,
-     bleet-quilljs .ql-snow .ql-toolbar button:hover:not(.ql-active) .ql-stroke-miter {
+  .ql-snow.ql-toolbar button:hover:not(.ql-active) .ql-stroke,
+     .ql-snow .ql-toolbar button:hover:not(.ql-active) .ql-stroke,
+     .ql-snow.ql-toolbar button:hover:not(.ql-active) .ql-stroke-miter,
+     .ql-snow .ql-toolbar button:hover:not(.ql-active) .ql-stroke-miter {
     stroke: var(--color-secondary-600);
   }
 }
-bleet-quilljs .ql-snow .ql-stroke {
+.ql-snow .ql-stroke {
   stroke: var(--color-secondary-600);
 }
-bleet-quilljs .ql-snow .ql-stroke-miter {
+.ql-snow .ql-stroke-miter {
   stroke: var(--color-secondary-600);
 }
-bleet-quilljs .ql-snow .ql-fill,
- bleet-quilljs .ql-snow .ql-stroke.ql-fill {
+.ql-snow .ql-fill,
+.ql-snow .ql-stroke.ql-fill {
   fill: var(--color-secondary-600);
 }
-bleet-quilljs .ql-snow .ql-editor blockquote {
+.ql-snow .ql-editor blockquote {
   border-left-color: var(--color-secondary-300);
 }
-bleet-quilljs .ql-snow .ql-editor code,
- bleet-quilljs .ql-snow .ql-editor .ql-code-block-container {
+.ql-snow .ql-editor code,
+.ql-snow .ql-editor .ql-code-block-container {
   background-color: var(--color-secondary-300);
 }
-bleet-quilljs .ql-snow .ql-editor .ql-code-block-container {
+.ql-snow .ql-editor .ql-code-block-container {
   background-color: var(--color-secondary-800);
   color: var(--color-secondary-300);
 }
-bleet-quilljs .ql-snow .ql-picker {
+.ql-snow .ql-picker {
   color: var(--color-secondary-600);
 }
-bleet-quilljs .ql-snow .ql-picker.ql-expanded .ql-picker-label {
+.ql-snow .ql-picker.ql-expanded .ql-picker-label {
   color: var(--color-secondary-300);
 }
-bleet-quilljs .ql-snow .ql-picker.ql-expanded .ql-picker-label .ql-fill {
+.ql-snow .ql-picker.ql-expanded .ql-picker-label .ql-fill {
   fill: var(--color-secondary-300);
 }
-bleet-quilljs .ql-snow .ql-picker.ql-expanded .ql-picker-label .ql-stroke {
+.ql-snow .ql-picker.ql-expanded .ql-picker-label .ql-stroke {
   stroke: var(--color-secondary-300);
 }
-bleet-quilljs .ql-snow .ql-color-picker.ql-color .ql-picker-item {
+.ql-snow .ql-color-picker.ql-color .ql-picker-item {
   background-color: var(--color-secondary-900);
 }
-bleet-quilljs .ql-toolbar.ql-snow {
+.ql-toolbar.ql-snow {
   border: 1px solid var(--color-secondary-300);
 }
-bleet-quilljs .ql-toolbar.ql-snow .ql-picker-options {
+.ql-toolbar.ql-snow .ql-picker-options {
   box-shadow: rgba(0, 0, 0, 0.2) 0 2px 8px;
 }
-bleet-quilljs .ql-toolbar.ql-snow .ql-picker.ql-expanded .ql-picker-label {
+.ql-toolbar.ql-snow .ql-picker.ql-expanded .ql-picker-label {
   border-color: var(--color-secondary-300);
 }
-bleet-quilljs .ql-toolbar.ql-snow .ql-picker.ql-expanded .ql-picker-options {
+.ql-toolbar.ql-snow .ql-picker.ql-expanded .ql-picker-options {
   border-color: var(--color-secondary-300);
 }
-bleet-quilljs .ql-toolbar.ql-snow .ql-color-picker .ql-picker-item.ql-selected,
-bleet-quilljs .ql-toolbar.ql-snow .ql-color-picker .ql-picker-item:hover {
+.ql-toolbar.ql-snow .ql-color-picker .ql-picker-item.ql-selected,
+.ql-toolbar.ql-snow .ql-color-picker .ql-picker-item:hover {
   border-color: var(--color-secondary-900);
 }
-bleet-quilljs .ql-snow .ql-tooltip {
+.ql-snow .ql-tooltip {
   background-color: #fff;
   border: 1px solid var(--color-secondary-300);
   box-shadow: 0 0 5px var(--color-secondary-300);
   color: var(--color-secondary-600);
 }
-bleet-quilljs .ql-snow .ql-tooltip input[type=text] {
+.ql-snow .ql-tooltip input[type=text] {
   border: 1px solid var(--color-secondary-300);
 }
-bleet-quilljs .ql-snow .ql-tooltip a.ql-action::after {
+.ql-snow .ql-tooltip a.ql-action::after {
   border-right-color: var(--color-secondary-300);
 }
-bleet-quilljs .ql-snow a {
+.ql-snow a {
   color: var(--color-info-700);
 }
-bleet-quilljs .ql-container.ql-snow {
+.ql-container.ql-snow {
   border-color: var(--color-secondary-300);
 }
-.dark bleet-quilljs .ql-editor.ql-blank::before {
+.dark .ql-editor.ql-blank::before {
   color: color-mix(in oklab, white 45%, transparent);
 }
-.dark bleet-quilljs .ql-snow .ql-stroke,
-.dark bleet-quilljs .ql-snow .ql-stroke-miter {
+.dark .ql-snow .ql-stroke,
+.dark .ql-snow .ql-stroke-miter {
   stroke: var(--color-secondary-300);
 }
-.dark bleet-quilljs .ql-snow .ql-fill,
-.dark bleet-quilljs .ql-snow .ql-stroke.ql-fill {
+.dark .ql-snow .ql-fill,
+.dark .ql-snow .ql-stroke.ql-fill {
   fill: var(--color-secondary-300);
 }
-.dark bleet-quilljs .ql-snow .ql-picker {
+.dark .ql-snow .ql-picker {
   color: var(--color-secondary-300);
 }
-.dark bleet-quilljs .ql-toolbar.ql-snow,
-.dark bleet-quilljs .ql-container.ql-snow,
-.dark bleet-quilljs .ql-toolbar.ql-snow .ql-picker.ql-expanded .ql-picker-label,
-.dark bleet-quilljs .ql-toolbar.ql-snow .ql-picker.ql-expanded .ql-picker-options {
+.dark .ql-toolbar.ql-snow,
+.dark .ql-container.ql-snow,
+.dark .ql-toolbar.ql-snow .ql-picker.ql-expanded .ql-picker-label,
+.dark .ql-toolbar.ql-snow .ql-picker.ql-expanded .ql-picker-options {
   border-color: color-mix(in oklab, white 15%, transparent);
 }
-.dark bleet-quilljs .ql-snow .ql-picker-options,
-.dark bleet-quilljs .ql-snow .ql-tooltip {
+.dark .ql-snow .ql-picker-options,
+.dark .ql-snow .ql-tooltip {
   background-color: var(--color-primary-800);
   border-color: color-mix(in oklab, white 15%, transparent);
   box-shadow: none;
   color: var(--color-secondary-100);
 }
-.dark bleet-quilljs .ql-snow .ql-tooltip input[type=text] {
+.dark .ql-snow .ql-tooltip input[type=text] {
   background-color: color-mix(in oklab, white 5%, transparent);
   border-color: color-mix(in oklab, white 15%, transparent);
   color: var(--color-secondary-100);
 }
-.dark bleet-quilljs .ql-snow .ql-editor code,
-.dark bleet-quilljs .ql-snow .ql-editor .ql-code-block-container {
+.dark .ql-snow .ql-editor code,
+.dark .ql-snow .ql-editor .ql-code-block-container {
   background-color: var(--color-primary-950);
 }
-.dark bleet-quilljs .ql-editor td {
+.dark .ql-editor td {
   border-color: color-mix(in oklab, white 15%, transparent);
 }
 @property --tw-translate-x {

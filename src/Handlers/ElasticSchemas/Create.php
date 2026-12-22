@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -17,14 +17,15 @@ use Blackcube\Dboard\Handlers\Commons\AbstractCreate;
 use Blackcube\Dboard\Models\Forms\ElasticSchemaForm;
 use Blackcube\Dboard\Models\Forms\ElasticSchemaTypeForm;
 use Blackcube\BridgeFormModel\BridgeFormModel;
-use Psr\Http\Message\ResponseInterface;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\CurrentRoute;
+use Blackcube\Handler\Output;
+use Blackcube\Handler\OutputType;
 
 /**
  * ElasticSchema create action.
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -40,10 +41,10 @@ class Create extends AbstractCreate
     protected function getListRoute(): string { return 'dboard.elasticschemas'; }
     protected function getSuccessRoute(): string { return 'dboard.elasticschemas.edit'; }
 
-    protected function setupAction(): ?ResponseInterface
+    protected function setup(): ?Output
     {
-        $setupResponse = parent::setupAction();
-        if ($setupResponse === null) {
+        $setupOutput = parent::setup();
+        if ($setupOutput === null) {
             $typesQuery = Type::query()->orderBy([
                 'name' => SORT_ASC,
             ]);
@@ -63,7 +64,7 @@ class Create extends AbstractCreate
             }
         }
 
-        return $setupResponse;
+        return $setupOutput;
     }
 
     protected function afterSave(bool $inTransaction): void
@@ -81,14 +82,16 @@ class Create extends AbstractCreate
         }
     }
 
-    protected function prepareOutputData(): array
+    protected function prepareOutputData(Output $output): Output
     {
-        $outputData = parent::prepareOutputData();
+        $output = parent::prepareOutputData($output);
 
-        if (isset($outputData['data']) === true && $outputData['type'] !== 'redirect') {
-            $outputData['data']['allowedTypes'] = $this->allowedTypes;
+        if ($output->getType() !== OutputType::Redirect) {
+            $output = $output->withMergedParams([
+                'allowedTypes' => $this->allowedTypes,
+            ]);
         }
 
-        return $outputData;
+        return $output;
     }
 }

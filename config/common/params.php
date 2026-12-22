@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -37,11 +37,5 @@ return [
             'temporaryPath' => null, // Where keys are written before being moved in place
         ],
         'adminTemplatesAlias' => null, // Yii Alias
-        'webauthn' => [
-            'rpId' => null,      // null = derived from domain
-            'rpName' => 'Blackcube Admin',
-            'timeout' => 60000,
-            'challengeLength' => 32,
-        ],
     ],
 ];

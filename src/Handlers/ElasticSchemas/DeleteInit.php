@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -15,9 +15,10 @@ use Blackcube\Dcore\Models\Content;
 use Blackcube\Dcore\Models\ElasticSchema;
 use Blackcube\Dcore\Models\Tag;
 use Blackcube\Dboard\Handlers\Commons\AbstractPanel;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Bleet\Bleet;
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\DialogType;
 use Blackcube\Bleet\Enums\UiColor;
 use Blackcube\Bleet\Helper\AureliaCommunication;
@@ -27,7 +28,7 @@ use Yiisoft\Router\CurrentRoute;
  * ElasticSchema delete init action (GET).
  * Displays delete confirmation modal, or error if schema is used.
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -66,7 +67,7 @@ class DeleteInit extends AbstractPanel
     /**
      * {@inheritdoc}
      */
-    protected function prepareOutputData(): array
+    protected function prepareOutputData(Output $output): Output
     {
         $model = $this->models['main'];
         $usage = $this->getUsageCounts();
@@ -83,21 +84,18 @@ class DeleteInit extends AbstractPanel
                 'message' => $message,
             ])->getBody();
 
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::dialog(DialogAction::Keep),
-                    ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Modal)
-                        ->title($this->translator->translate('Deletion not possible', category: 'dboard-modules'))
-                        ->danger()
-                        ->content($content)
-                        ->render()),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::dialog(DialogResponseAction::Keep),
+                ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Modal)
+                    ->title($this->translator->translate('Deletion not possible', category: 'dboard-modules'))
+                    ->danger()
+                    ->content($content)
+                    ->render()),
+            ]);
         } else {
-            $outputData = parent::prepareOutputData();
+            $output = parent::prepareOutputData($output);
         }
 
-        return $outputData;
+        return $output;
     }
 }

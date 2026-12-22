@@ -11,17 +11,17 @@ handlers preload them in a constant number of queries instead.
 
 `AbstractIndex::eagerLoad()` is a hook that returns the current page items with
 their relations populated, or `null` to let the view read the paginator itself.
-`AbstractIndex::loadByIds()` loads a set of records by id in a single `IN` query.
+`AbstractIndex::getIndexedRecords()` loads a set of records by id in a single `IN` query.
 
 - `AbstractNodeIndex` (Contents, Tags) preloads `slug` (with its `host`) and
   `type` for every routable node — nothing to add per handler.
-- Flat listings (Menus, Slugs, LlmMenus) override `eagerLoad()` for their own
-  relations.
+- Flat listings (Menus, Slugs, LlmMenus, Types, Languages, Hosts, ElasticSchemas) override `eagerLoad()` for their
+  own relations.
 
 ### Adding eager-loading to a new list
 
 1. Override `eagerLoad()`: iterate `$this->paginator->read()`, collect the
-   foreign-key ids, call `loadByIds()` per relation, then `populateRelation()`
+   foreign-key ids, call `getIndexedRecords()` per relation, then `populateRelation()`
    on each item. Return the populated items.
 2. In the full-page `index.php`, forward the items to the `_list` partial:
    `'items' => $items ?? null`.
@@ -45,7 +45,7 @@ protected function eagerLoad(): array
             $hostIds[$menu->getHostId()] = $menu->getHostId();
         }
     }
-    $hosts = $this->loadByIds(Host::class, $hostIds);
+    $hosts = $this->getIndexedRecords(Host::class, $hostIds);
     foreach ($items as $menu) {
         $hostId = $menu->getHostId();
         $menu->populateRelation('host', $hostId !== null ? ($hosts[$hostId] ?? null) : null);
@@ -57,7 +57,7 @@ protected function eagerLoad(): array
 ### Caveat
 
 `ActiveQueryPaginator::read()` streams via `each()`, which does **not** honour
-`with()` eager-loading. Preload through `eagerLoad()` / `loadByIds()`, not
+`with()` eager-loading. Preload through `eagerLoad()` / `getIndexedRecords()`, not
 `->with()`.
 
 ## Per-request RBAC cache
@@ -100,7 +100,7 @@ query.
 ## Route option caching
 
 `RouteHelper` builds grouped route options for select dropdowns. Its `getRoutes`,
-`getCmsRoutes` and `get{Content,Tag,Menu,LlmMenu}Routes` results are cached on the
+`getCmsRoutes`, `get{Content,Tag}Routes`, `get{Content,Tag}Options`, `getMenuOptions` and `getLlmMenuOptions` results are cached on the
 (singleton) instance, so repeated calls within a request (e.g. from
 `ElasticFieldRenderer`) hit the cache. Calls passing a custom `$query` bypass the
 cache — they are request-specific.

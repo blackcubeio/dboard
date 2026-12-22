@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -13,10 +13,11 @@ namespace Blackcube\Dboard\Handlers\Commons;
 use Blackcube\Dcore\Models\Bloc;
 use Blackcube\Dboard\Components\ActionModel;
 use Blackcube\Dboard\DboardConfig;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Bleet\Bleet;
 use Blackcube\Bleet\Enums\AjaxifyAction;
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\DialogType;
 use Blackcube\Bleet\Enums\UiLevel;
 use Blackcube\Bleet\Helper\AureliaCommunication;
@@ -38,9 +39,9 @@ use Yiisoft\Yii\View\Renderer\WebViewRenderer;
  * Inherits from AbstractAjaxHandler and uses ActionModel configuration.
  * Uses common views from Views/Commons/ for the confirmation modal.
  *
- * Pipeline: setupAction() -> setupMethod() -> try { handleMethod() } catch -> prepareOutputData() -> output()
+ * Pipeline (blackcube/handler): setup() -> setupMethod() -> process() -> prepareOutputData() -> output()
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -142,10 +143,10 @@ abstract class AbstractBlocDelete extends AbstractAjaxHandler
      *
      * @return ResponseInterface|null Response if setup failed, null if successful
      */
-    protected function setupAction(): ?ResponseInterface
+    protected function setup(): ?Output
     {
-        $setupResponse = parent::setupAction();
-        if ($setupResponse === null) {
+        $setupOutput = parent::setup();
+        if ($setupOutput === null) {
             $blocId = $this->currentRoute->getArgument('blocId');
             $this->bloc = Bloc::query()
                 ->andWhere([
@@ -171,7 +172,7 @@ abstract class AbstractBlocDelete extends AbstractAjaxHandler
             }
         }
 
-        return $setupResponse;
+        return $setupOutput;
     }
 
     /**
@@ -195,7 +196,7 @@ abstract class AbstractBlocDelete extends AbstractAjaxHandler
     /**
      * {@inheritdoc}
      */
-    protected function handleMethod(): void
+    protected function process(): Output
     {
         if ($this->request->getMethod() === Method::DELETE) {
             $model = $this->models['main'];
@@ -216,32 +217,23 @@ abstract class AbstractBlocDelete extends AbstractAjaxHandler
             $this->fileService->deleteDirectory($this->fileService->getDefaultAlias() . '/' . $entityPath . '/' . $blocPath);
             $this->afterDelete(false);
         }
-    }
 
-    /**
-     * {@inheritdoc}
-     */
-    protected function prepareOutputData(): array
-    {
         $model = $this->models['main'];
 
         if ($this->request->getMethod() === Method::DELETE) {
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::dialog(DialogAction::Close),
-                    ...AureliaCommunication::ajaxify(
-                        $this->getBlocsListId(),
-                        $this->urlGenerator->generate($this->getEditRoute(), $this->extractPrimaryKeysFromModel()),
-                        AjaxifyAction::Run,
-                    ),
-                    ...AureliaCommunication::toast(
-                        $this->translator->translate('Success', category: 'dboard-common'),
-                        $this->translator->translate('Block deleted.', category: 'dboard-common'),
-                        UiLevel::Success
-                    ),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::dialog(DialogResponseAction::Close),
+                ...AureliaCommunication::ajaxify(
+                    $this->getBlocsListId(),
+                    $this->urlGenerator->generate($this->getEditRoute(), $this->extractPrimaryKeysFromModel()),
+                    AjaxifyAction::Run,
+                ),
+                ...AureliaCommunication::toast(
+                    $this->translator->translate('Success', category: 'dboard-common'),
+                    $this->translator->translate('Block deleted.', category: 'dboard-common'),
+                    UiLevel::Success
+                ),
+            ]);
         } else {
             $content = (string) $this->renderPartial('Commons/_delete-bloc-content', [
                 'bloc' => $this->bloc,
@@ -255,19 +247,16 @@ abstract class AbstractBlocDelete extends AbstractAjaxHandler
                 ),
             ])->getBody();
 
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::dialog(DialogAction::Keep),
-                    ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Modal)
-                        ->title($this->translator->translate('Block deletion', category: 'dboard-common'))
-                        ->danger()
-                        ->content($content)
-                        ->render()),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::dialog(DialogResponseAction::Keep),
+                ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Modal)
+                    ->title($this->translator->translate('Block deletion', category: 'dboard-common'))
+                    ->danger()
+                    ->content($content)
+                    ->render()),
+            ]);
         }
 
-        return $outputData;
+        return $output;
     }
 }

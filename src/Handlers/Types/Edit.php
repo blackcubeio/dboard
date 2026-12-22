@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -18,14 +18,15 @@ use Blackcube\Dboard\Handlers\Commons\AbstractEdit;
 use Blackcube\Dboard\Models\Forms\TypeElasticSchemaForm;
 use Blackcube\Dboard\Models\Forms\TypeForm;
 use Blackcube\BridgeFormModel\BridgeFormModel;
-use Psr\Http\Message\ResponseInterface;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\CurrentRoute;
+use Blackcube\Handler\Output;
+use Blackcube\Handler\OutputType;
 
 /**
  * Type edit action.
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -40,10 +41,10 @@ class Edit extends AbstractEdit
     protected function getViewPrefix(): string { return 'Types'; }
     protected function getListRoute(): string { return 'dboard.types'; }
 
-    protected function setupAction(): ?ResponseInterface
+    protected function setup(): ?Output
     {
-        $setupResponse = parent::setupAction();
-        if ($setupResponse === null) {
+        $setupOutput = parent::setup();
+        if ($setupOutput === null) {
             $typeId = $this->models['main']->getId();
 
             $elasticSchemasQuery = ElasticSchema::query()
@@ -89,7 +90,7 @@ class Edit extends AbstractEdit
             }
         }
 
-        return $setupResponse;
+        return $setupOutput;
     }
 
     protected function afterSave(bool $inTransaction): void
@@ -123,14 +124,16 @@ class Edit extends AbstractEdit
         }
     }
 
-    protected function prepareOutputData(): array
+    protected function prepareOutputData(Output $output): Output
     {
-        $outputData = parent::prepareOutputData();
+        $output = parent::prepareOutputData($output);
 
-        if (isset($outputData['data']) === true && $outputData['type'] !== 'redirect') {
-            $outputData['data']['allowedElasticSchemas'] = $this->typeElasticSchemas;
+        if ($output->getType() !== OutputType::Redirect) {
+            $output = $output->withMergedParams([
+                'allowedElasticSchemas' => $this->typeElasticSchemas,
+            ]);
         }
 
-        return $outputData;
+        return $output;
     }
 }

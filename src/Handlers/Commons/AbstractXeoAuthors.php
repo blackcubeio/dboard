@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -12,9 +12,9 @@ namespace Blackcube\Dboard\Handlers\Commons;
 
 use Blackcube\Dcore\Models\Author;
 use Blackcube\Dboard\Components\ActionModel;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Dboard\Models\Forms\XeoAuthorForm;
-use Psr\Http\Message\ResponseInterface;
 use Yiisoft\Http\Method;
 use Yiisoft\Router\CurrentRoute;
 
@@ -23,7 +23,7 @@ use Yiisoft\Router\CurrentRoute;
  * POST-only. Receives posted author forms + addAuthorId, returns HTML partial.
  * Zero DB persistence.
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -75,14 +75,15 @@ abstract class AbstractXeoAuthors extends AbstractAjaxHandler
     /**
      * {@inheritdoc}
      */
-    protected function setupMethod(): void
+    protected function setupMethod(): ?Output
     {
+        return null;
     }
 
     /**
      * {@inheritdoc}
      */
-    protected function handleMethod(): void
+    protected function process(): Output
     {
         if ($this->request->getMethod() === Method::POST) {
             $bodyParams = $this->getBodyParams();
@@ -123,13 +124,7 @@ abstract class AbstractXeoAuthors extends AbstractAjaxHandler
                 }
             }
         }
-    }
 
-    /**
-     * {@inheritdoc}
-     */
-    protected function prepareOutputData(): array
-    {
         $authorIds = [];
         foreach ($this->formModels as $formModel) {
             $authorIds[] = $formModel->getAuthorId();
@@ -153,14 +148,10 @@ abstract class AbstractXeoAuthors extends AbstractAjaxHandler
             $this->extractPrimaryKeysFromModel()
         );
 
-        return [
-            'type' => OutputType::Partial->value,
-            'view' => 'Commons/_xeo-authors-content',
-            'data' => [
-                'xeoAuthorForms' => $this->formModels,
-                'availableAuthorsQuery' => $availableAuthorsQuery,
-                'authorsRefreshUrl' => $authorsRefreshUrl,
-            ],
-        ];
+        return new Output(OutputType::Partial, [
+            'xeoAuthorForms' => $this->formModels,
+            'availableAuthorsQuery' => $availableAuthorsQuery,
+            'authorsRefreshUrl' => $authorsRefreshUrl,
+        ], 'Commons/_xeo-authors-content');
     }
 }

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -11,11 +11,12 @@ declare(strict_types=1);
 namespace Blackcube\Dboard\Handlers\Commons;
 
 use Blackcube\Dboard\Components\ActionModel;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Dboard\Models\Forms\TranslationForm;
 use Blackcube\Bleet\Bleet;
 use Blackcube\Bleet\Enums\AjaxifyAction;
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\DialogType;
 use Blackcube\Bleet\Enums\UiLevel;
 use Blackcube\Bleet\Helper\AureliaCommunication;
@@ -28,9 +29,9 @@ use Yiisoft\Router\CurrentRoute;
  * Handles GET (display), POST (link), DELETE (unlink) operations.
  * Inherits from AbstractAjaxHandler and uses ActionModel configuration.
  *
- * Pipeline: setupAction() -> setupMethod() -> try { handleMethod() } catch -> prepareOutputData() -> output()
+ * Pipeline (blackcube/handler): setup() -> setupMethod() -> process() -> prepareOutputData() -> output()
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -101,10 +102,10 @@ abstract class AbstractTranslations extends AbstractAjaxHandler
      *
      * @return ResponseInterface|null Response if setup failed, null if successful
      */
-    protected function setupAction(): ?ResponseInterface
+    protected function setup(): ?Output
     {
-        $setupResponse = parent::setupAction();
-        if ($setupResponse === null) {
+        $setupOutput = parent::setup();
+        if ($setupOutput === null) {
             $model = $this->models['main'];
 
             $this->linkFormModel = new TranslationForm(translator: $this->translator);
@@ -142,18 +143,19 @@ abstract class AbstractTranslations extends AbstractAjaxHandler
             }
         }
 
-        return $setupResponse;
+        return $setupOutput;
     }
 
     /**
      * {@inheritdoc}
      */
-    protected function setupMethod(): void
+    protected function setupMethod(): ?Output
     {
         if ($this->request->getMethod() === Method::POST) {
             $this->linkFormModel->setScenario('link');
             $this->linkFormModel->load($this->getBodyParams());
         }
+        return null;
     }
 
     /**
@@ -175,9 +177,9 @@ abstract class AbstractTranslations extends AbstractAjaxHandler
     }
 
     /**
-     * {@inheritdoc}
+     * Links the entity to a translation group (POST) or unlinks it (DELETE).
      */
-    protected function handleMethod(): void
+    protected function updateTranslationLink(): void
     {
         $method = $this->request->getMethod();
         $model = $this->models['main'];
@@ -228,59 +230,51 @@ abstract class AbstractTranslations extends AbstractAjaxHandler
     /**
      * {@inheritdoc}
      */
-    protected function prepareOutputData(): array
+    protected function process(): Output
     {
+        $this->updateTranslationLink();
+
         $model = $this->models['main'];
         $routeParams = $this->extractPrimaryKeysFromModel();
 
         if ($this->linked === true) {
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::dialog(DialogAction::Keep),
-                    ...AureliaCommunication::ajaxify(
-                        $this->getTranslationsListId(),
-                        $this->urlGenerator->generate($this->currentRoute->getName(), $routeParams),
-                        AjaxifyAction::Refresh
-                    ),
-                    ...AureliaCommunication::toast(
-                        $this->translator->translate('Success', category: 'dboard-common'),
-                        $this->translator->translate('Translation linked.', category: 'dboard-common'),
-                        UiLevel::Success
-                    ),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::dialog(DialogResponseAction::Keep),
+                ...AureliaCommunication::ajaxify(
+                    $this->getTranslationsListId(),
+                    $this->urlGenerator->generate($this->currentRoute->getName(), $routeParams),
+                    AjaxifyAction::Refresh
+                ),
+                ...AureliaCommunication::toast(
+                    $this->translator->translate('Success', category: 'dboard-common'),
+                    $this->translator->translate('Translation linked.', category: 'dboard-common'),
+                    UiLevel::Success
+                ),
+            ]);
         } elseif ($this->unlinked === true) {
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::dialog(DialogAction::Keep),
-                    ...AureliaCommunication::ajaxify(
-                        $this->getTranslationsListId(),
-                        $this->urlGenerator->generate($this->currentRoute->getName(), $routeParams),
-                        AjaxifyAction::Refresh
-                    ),
-                    ...AureliaCommunication::toast(
-                        $this->translator->translate('Success', category: 'dboard-common'),
-                        $this->translator->translate('Translation unlinked.', category: 'dboard-common'),
-                        UiLevel::Success
-                    ),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::dialog(DialogResponseAction::Keep),
+                ...AureliaCommunication::ajaxify(
+                    $this->getTranslationsListId(),
+                    $this->urlGenerator->generate($this->currentRoute->getName(), $routeParams),
+                    AjaxifyAction::Refresh
+                ),
+                ...AureliaCommunication::toast(
+                    $this->translator->translate('Success', category: 'dboard-common'),
+                    $this->translator->translate('Translation unlinked.', category: 'dboard-common'),
+                    UiLevel::Success
+                ),
+            ]);
         } elseif ($this->isAjaxify() === true) {
-            $outputData = [
-                'type' => OutputType::Partial->value,
-                'view' => 'Commons/_translations-list-content',
-                'data' => [
-                    'model' => $model,
-                    'translationForms' => $this->translationForms,
-                    'orphans' => $this->orphans,
-                    'linkFormModel' => $this->linkFormModel,
-                    'urlGenerator' => $this->urlGenerator,
-                    'formAction' => $this->urlGenerator->generate($this->currentRoute->getName(), $routeParams),
-                    'translationsListId' => $this->getTranslationsListId(),
-                ],
-            ];
+            $output = new Output(OutputType::Partial, [
+                'model' => $model,
+                'translationForms' => $this->translationForms,
+                'orphans' => $this->orphans,
+                'linkFormModel' => $this->linkFormModel,
+                'urlGenerator' => $this->urlGenerator,
+                'formAction' => $this->urlGenerator->generate($this->currentRoute->getName(), $routeParams),
+                'translationsListId' => $this->getTranslationsListId(),
+            ], 'Commons/_translations-list-content');
         } else {
             $content = (string) $this->renderPartial('Commons/_translations-content', [
                 'model' => $model,
@@ -292,19 +286,16 @@ abstract class AbstractTranslations extends AbstractAjaxHandler
                 'translationsListId' => $this->getTranslationsListId(),
             ])->getBody();
 
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::dialog(DialogAction::Keep),
-                    ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Drawer)
-                        ->title($this->translator->translate('Translations', category: 'dboard-common'))
-                        ->primary()
-                        ->content($content)
-                        ->render()),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::dialog(DialogResponseAction::Keep),
+                ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Drawer)
+                    ->title($this->translator->translate('Translations', category: 'dboard-common'))
+                    ->primary()
+                    ->content($content)
+                    ->render()),
+            ]);
         }
 
-        return $outputData;
+        return $output;
     }
 }

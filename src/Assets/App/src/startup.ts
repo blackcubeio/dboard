@@ -2,7 +2,8 @@ import './css/main.css';
 
 import Aurelia, { ConsoleSink, LoggerConfiguration, LogLevel } from 'aurelia';
 import {Enhance} from "./app/enhance";
-import { BleetConfiguration } from '@blackcube/aurelia-kit';
+import { BlakConfiguration } from '@blackcube/aurelia-kit';
+import { WebauthnConfiguration } from '@blackcube/aurelia-webauthn';
 import { QuillConfiguration } from '@blackcube/aurelia-bridge-quill';
 import { ResumableConfiguration } from '@blackcube/aurelia-bridge-resumablejs';
 import { JsonEditorConfiguration } from '@blackcube/aurelia-bridge-jsoneditor';
@@ -39,7 +40,8 @@ if(typeof PRODUCTION === 'undefined' || PRODUCTION == false) {
         sinks: [ConsoleSink]
     }));
 }
-au.register(BleetConfiguration);
+au.register(BlakConfiguration);
+au.register(WebauthnConfiguration);
 au.register(QuillConfiguration);
 au.register(ResumableConfiguration);
 au.register(JsonEditorConfiguration);

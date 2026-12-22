@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -14,13 +14,14 @@ use Blackcube\Dcore\Models\Host;
 use Blackcube\Dcore\Models\Language;
 use Blackcube\Dcore\Models\Menu;
 use Blackcube\Dboard\Handlers\Commons\AbstractEdit;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Dboard\Models\Forms\MenuForm;
 
 /**
  * Menu edit action.
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -33,17 +34,19 @@ class Edit extends AbstractEdit
     protected function getListRoute(): string { return 'dboard.menus'; }
     protected function getMaxLevel(): int { return 4; }
 
-    protected function prepareOutputData(): array
+    protected function prepareOutputData(Output $output): Output
     {
-        $outputData = parent::prepareOutputData();
-        if ($outputData['type'] === OutputType::Render->value) {
-            $outputData['data']['languageQuery'] = Language::query()->active()->orderBy([
-                'name' => SORT_ASC,
-            ]);
-            $outputData['data']['hostQuery'] = Host::query()->orderBy([
-                'name' => SORT_ASC,
+        $output = parent::prepareOutputData($output);
+        if ($output->getType() === OutputType::Render) {
+            $output = $output->withMergedParams([
+                'languageQuery' => Language::query()->active()->orderBy([
+                    'name' => SORT_ASC,
+                ]),
+                'hostQuery' => Host::query()->orderBy([
+                    'name' => SORT_ASC,
+                ]),
             ]);
         }
-        return $outputData;
+        return $output;
     }
 }

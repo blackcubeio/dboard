@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -22,12 +22,13 @@ use Blackcube\Dcore\Models\Slug;
 use Blackcube\Dcore\Services\FileService;
 use Blackcube\Dboard\DboardConfig;
 use Blackcube\Dboard\Components\ActionModel;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Dboard\Models\Forms\XeoAuthorForm;
 use Blackcube\Dboard\Models\Forms\XeoBlocForm;
 use Blackcube\Dboard\Models\Forms\XeoForm;
 use Blackcube\Bleet\Bleet;
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\DialogType;
 use Blackcube\Bleet\Enums\UiLevel;
 use Blackcube\Bleet\Helper\AureliaCommunication;
@@ -48,9 +49,9 @@ use Yiisoft\Yii\View\Renderer\WebViewRenderer;
  * Abstract action for Xeo drawer.
  * Inherits from AbstractAjaxHandler and uses ActionModel configuration.
  *
- * Pipeline: setupAction() -> setupMethod() -> try { handleMethod() } catch -> prepareOutputData() -> output()
+ * Pipeline (blackcube/handler): setup() -> setupMethod() -> process() -> prepareOutputData() -> output()
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -229,10 +230,10 @@ abstract class AbstractXeo extends AbstractAjaxHandler
      *
      * @return ResponseInterface|null Response if setup failed, null if successful
      */
-    protected function setupAction(): ?ResponseInterface
+    protected function setup(): ?Output
     {
-        $setupResponse = parent::setupAction();
-        if ($setupResponse === null) {
+        $setupOutput = parent::setup();
+        if ($setupOutput === null) {
             $model = $this->models['main'];
             $entityName = $this->getEntityName();
 
@@ -263,13 +264,13 @@ abstract class AbstractXeo extends AbstractAjaxHandler
             }
         }
 
-        return $setupResponse;
+        return $setupOutput;
     }
 
     /**
      * {@inheritdoc}
      */
-    protected function setupMethod(): void
+    protected function setupMethod(): ?Output
     {
         if ($this->request->getMethod() === Method::POST) {
             $bodyParams = $this->getBodyParams();
@@ -279,6 +280,7 @@ abstract class AbstractXeo extends AbstractAjaxHandler
             }
             $this->loadXeoAuthorsFromPost($bodyParams);
         }
+        return null;
     }
 
     /**
@@ -583,9 +585,9 @@ abstract class AbstractXeo extends AbstractAjaxHandler
     }
 
     /**
-     * {@inheritdoc}
+     * On POST, refreshes the xeo of the entity or validates and saves it with its blocs.
      */
-    protected function handleMethod(): void
+    protected function saveXeo(): void
     {
         if ($this->request->getMethod() === Method::POST) {
             if ($this->formModel->isRefresh() === true && $this->xeo !== null) {
@@ -674,20 +676,19 @@ abstract class AbstractXeo extends AbstractAjaxHandler
     /**
      * {@inheritdoc}
      */
-    protected function prepareOutputData(): array
+    protected function process(): Output
     {
+        $this->saveXeo();
+
         if ($this->saved === true) {
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::dialog(DialogAction::Close),
-                    ...AureliaCommunication::toast(
-                        $this->translator->translate('Success', category: 'dboard-common'),
-                        $this->translator->translate('XEO saved.', category: 'dboard-common'),
-                        UiLevel::Success
-                    ),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::dialog(DialogResponseAction::Close),
+                ...AureliaCommunication::toast(
+                    $this->translator->translate('Success', category: 'dboard-common'),
+                    $this->translator->translate('XEO saved.', category: 'dboard-common'),
+                    UiLevel::Success
+                ),
+            ]);
         } else {
             $model = $this->models['main'];
             $fileRoutePrefix = $this->getFileRoutePrefix();
@@ -788,7 +789,7 @@ abstract class AbstractXeo extends AbstractAjaxHandler
             ])->getBody();
 
             $aureliaCommunication = [
-                ...AureliaCommunication::dialog(DialogAction::Keep),
+                ...AureliaCommunication::dialog(DialogResponseAction::Keep),
                 ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Drawer)
                     ->title('XEO')
                     ->primary()
@@ -807,12 +808,9 @@ abstract class AbstractXeo extends AbstractAjaxHandler
                 ];
             }
 
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => $aureliaCommunication,
-            ];
+            $output = new Output(OutputType::Json, $aureliaCommunication);
         }
 
-        return $outputData;
+        return $output;
     }
 }

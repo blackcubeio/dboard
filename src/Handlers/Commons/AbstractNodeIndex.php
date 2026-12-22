@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -18,13 +18,14 @@ use Blackcube\Dcore\Models\Type;
 use Blackcube\Dboard\Enums\ListMode;
 use Blackcube\Dboard\Models\Forms\FilterNodeForm;
 use Yiisoft\Http\Method;
+use Blackcube\Handler\Output;
 
 /**
  * Abstract index action for Hazeltree models (Content, Tag) with node filtering.
  * Extends AbstractIndex with FilterNodeForm support, session persistence,
  * and descendant filtering.
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -81,7 +82,7 @@ abstract class AbstractNodeIndex extends AbstractIndex
         return $this->getFilterNodeForm()->isModeFlat() === true ? ListMode::Flat : ListMode::Tree;
     }
 
-    protected function setupAction(): void
+    protected function setup(): ?Output
     {
         $form = $this->getFilterNodeForm();
         $modelClass = $this->getModelClass();
@@ -126,6 +127,8 @@ abstract class AbstractNodeIndex extends AbstractIndex
         $this->paginator = (new ActiveQueryPaginator($this->query))
             ->withPageSize($this->getPageSize())
             ->withCurrentPage((int) $this->getPageForm()->getPage());
+
+        return null;
     }
 
     protected function getListView(): string
@@ -133,13 +136,15 @@ abstract class AbstractNodeIndex extends AbstractIndex
         return $this->getMode() === ListMode::Flat ? '_list_flat' : '_list';
     }
 
-    protected function prepareOutputData(): array
+    protected function prepareOutputData(Output $output): Output
     {
-        $outputData = parent::prepareOutputData();
-        $outputData['data']['filterNodeForm'] = $this->getFilterNodeForm();
-        $outputData['data']['nodeId'] = $this->getFilterNodeForm()->getNodeId();
-        $outputData['data']['mode'] = $this->getMode();
-        return $outputData;
+        $output = parent::prepareOutputData($output);
+        $output = $output->withMergedParams([
+            'filterNodeForm' => $this->getFilterNodeForm(),
+            'nodeId' => $this->getFilterNodeForm()->getNodeId(),
+            'mode' => $this->getMode(),
+        ]);
+        return $output;
     }
 
     /**

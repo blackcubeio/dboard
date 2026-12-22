@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -29,7 +29,7 @@ use Yiisoft\Translator\TranslatorInterface;
  */
 ?>
 <div class="p-6">
-    <?php echo Html::openTag('bleet-ajaxify', [
+    <?php echo Html::openTag('blak-ajaxify', [
         'id' => $translationsListId,
     ]); ?>
         <?php echo $this->render('Commons/_translations-list-content', [
@@ -42,7 +42,7 @@ use Yiisoft\Translator\TranslatorInterface;
             'translationsListId' => $translationsListId,
             'csrf' => $csrf,
         ]); ?>
-    <?php echo Html::closeTag('bleet-ajaxify'); ?>
+    <?php echo Html::closeTag('blak-ajaxify'); ?>
 
     <div class="flex gap-4 pt-6 mt-6 border-t border-secondary-200">
         <?php echo Bleet::button($translator->translate('Close', category: 'dboard-common'))

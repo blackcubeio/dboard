@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -12,9 +12,12 @@ namespace Blackcube\Dboard\Handlers\Commons;
 
 use Blackcube\Dboard\DboardConfig;
 use Blackcube\Dboard\Components\ActionModel;
+use Blackcube\Dboard\Traits\DboardViewsTrait;
 use Blackcube\BridgeFormModel\BridgeFormModel;
+use Blackcube\Handler\AbstractPipelineHandler;
+use Blackcube\Handler\Output;
+use Blackcube\Handler\OutputType;
 use Psr\Http\Message\ResponseFactoryInterface;
-use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerInterface;
 use Yiisoft\ActiveRecord\ActiveRecord;
 use Yiisoft\Aliases\Aliases;
@@ -26,18 +29,18 @@ use Yiisoft\Translator\TranslatorInterface;
 use Yiisoft\Yii\View\Renderer\WebViewRenderer;
 
 /**
- * Abstract action that provides model and form model management through a standardized pipeline.
- * Subclasses must implement getActionModels() and prepareOutputData().
- * The handle() method is NOT defined here - specialized subclasses (AbstractPageHandler, AbstractAjaxHandler) will define it.
+ * Pipeline handler of the admin panel (blackcube/handler AbstractPipelineHandler) that loads its models and form
+ * models from getActionModels(): setup() loads them and answers a 404 when the main model of the route is missing,
+ * setupMethod() loads the form models from the body of a non-GET request; the subclass implements process().
  *
- * Pipeline: setupAction() -> setupMethod() -> handleMethod() -> prepareOutputData() -> output()
- *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
-abstract class AbstractModelHandler extends AbstractBaseHandler
+abstract class AbstractModelHandler extends AbstractPipelineHandler implements ViewsAliasInterface
 {
+    use DboardViewsTrait;
+
     /**
      * @var array<string, ActiveRecord> Loaded model instances indexed by name
      */
@@ -50,24 +53,24 @@ abstract class AbstractModelHandler extends AbstractBaseHandler
 
     public function __construct(
         LoggerInterface $logger,
-        DboardConfig $dboardConfig,
+        protected DboardConfig $dboardConfig,
         WebViewRenderer $viewRenderer,
         ResponseFactoryInterface $responseFactory,
         JsonResponseFactory $jsonResponseFactory,
         UrlGeneratorInterface $urlGenerator,
         Aliases $aliases,
-        TranslatorInterface $translator,
-        protected CurrentRoute $currentRoute,
+        protected TranslatorInterface $translator,
+        CurrentRoute $currentRoute,
     ) {
         parent::__construct(
             logger: $logger,
-            dboardConfig: $dboardConfig,
+            config: $dboardConfig,
             viewRenderer: $viewRenderer,
             responseFactory: $responseFactory,
             jsonResponseFactory: $jsonResponseFactory,
             urlGenerator: $urlGenerator,
             aliases: $aliases,
-            translator: $translator,
+            currentRoute: $currentRoute,
         );
     }
 
@@ -78,14 +81,6 @@ abstract class AbstractModelHandler extends AbstractBaseHandler
      * @return array<string, ActionModel> Action model configurations indexed by name
      */
     abstract protected function getActionModels(): array;
-
-    /**
-     * Prepares the output data for rendering.
-     * Must return an array with 'type' and corresponding data.
-     *
-     * @return array{type: string, view?: string, data: array<string, mixed>} Output configuration
-     */
-    abstract protected function prepareOutputData(): array;
 
     /**
      * Returns the primary key field names.
@@ -128,19 +123,17 @@ abstract class AbstractModelHandler extends AbstractBaseHandler
     }
 
     /**
-     * Sets up the action by loading all models and form models.
-     * Returns a 404 response if a main model with a provided primary key is not found in the database.
-     *
-     * @return ResponseInterface|null Response if setup failed (e.g., 404), null if successful
+     * Loads all models and form models.
+     * Answers a 404 when a main model with a primary key in the route is not found in the database.
      */
-    protected function setupAction(): ?ResponseInterface
+    protected function setup(): ?Output
     {
-        $setupResponse = null;
+        $setupOutput = null;
         $actionModels = $this->getActionModels();
         $primaryKeys = $this->extractPrimaryKeysFromRoute();
 
         foreach ($actionModels as $name => $actionModel) {
-            if ($setupResponse === null) {
+            if ($setupOutput === null) {
                 $pkey = $primaryKeys[$name] ?? null;
 
                 if ($actionModel->hasModel() === true) {
@@ -149,12 +142,14 @@ abstract class AbstractModelHandler extends AbstractBaseHandler
                         $this->models[$name] = $model;
 
                         if ($actionModel->isMain() === true && $pkey !== null && $model->isNew() === true) {
-                            $setupResponse = $this->responseFactory->createResponse(Status::NOT_FOUND);
+                            $setupOutput = new Output(OutputType::Status, [
+                                'status' => Status::NOT_FOUND,
+                            ]);
                         }
                     }
                 }
 
-                if ($setupResponse === null && $actionModel->hasFormModel() === true) {
+                if ($setupOutput === null && $actionModel->hasFormModel() === true) {
                     $model = $this->models[$name] ?? null;
                     $formModel = $actionModel->getFormModel($model);
                     if ($formModel !== null) {
@@ -164,16 +159,13 @@ abstract class AbstractModelHandler extends AbstractBaseHandler
             }
         }
 
-        return $setupResponse;
+        return $setupOutput;
     }
 
     /**
-     * Sets up the method-specific behavior.
-     * For non-GET requests, loads form models from the request body.
-     *
-     * @return void
+     * For non-GET requests, loads the form models from the request body.
      */
-    protected function setupMethod(): void
+    protected function setupMethod(): ?Output
     {
         $bodyParams = $this->getBodyParams();
         if ($bodyParams !== null) {
@@ -181,31 +173,6 @@ abstract class AbstractModelHandler extends AbstractBaseHandler
                 $formModel->load($bodyParams);
             }
         }
-    }
-
-    /**
-     * Handles the method-specific logic.
-     * Override this method in subclasses to implement validation, saving, etc.
-     *
-     * @return void
-     */
-    protected function handleMethod(): void
-    {
-    }
-
-    /**
-     * Dispatches the output based on the output data type.
-     *
-     * @param array{type: string, view?: string, data: array<string, mixed>} $outputData The output configuration
-     * @return ResponseInterface The response
-     */
-    protected function output(array $outputData): ResponseInterface
-    {
-        return match ($outputData['type']) {
-            'render' => $this->render($outputData['view'], $outputData['data']),
-            'partial' => $this->renderPartial($outputData['view'], $outputData['data']),
-            'json' => $this->renderJson($outputData['data']),
-            'redirect' => $this->redirect($outputData['data']['route'], $outputData['data']['params'] ?? []),
-        };
+        return null;
     }
 }

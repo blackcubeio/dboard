@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -24,11 +24,11 @@ use Yiisoft\Translator\TranslatorInterface;
             <?php echo Widgets::pageHeading($translator->translate('Addons', category: 'dboard-modules'))->render(); ?>
 
             <div class="dboard-surface p-4">
-                <bleet-ajaxify id="addons-list">
+                <blak-ajaxify id="addons-list">
                     <?php echo $this->render('Addons/_list', [
                         'addons' => $addons,
                         'urlGenerator' => $urlGenerator,
                     ]); ?>
-                </bleet-ajaxify>
+                </blak-ajaxify>
             </div>
         </main>

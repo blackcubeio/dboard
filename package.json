@@ -31,11 +31,12 @@
         "webpack-cli": "^7.2.3"
     },
     "dependencies": {
-        "@blackcube/aurelia-api": "^1.0.0-rc1",
-        "@blackcube/aurelia-bridge-jsoneditor": "^1.0.0-rc3",
-        "@blackcube/aurelia-bridge-quill": "^1.0.0-rc2",
-        "@blackcube/aurelia-bridge-resumablejs": "^1.0.0-rc4",
-        "@blackcube/aurelia-kit": "^1.0.0-rc6",
+        "@blackcube/aurelia-api": "^2.0.0",
+        "@blackcube/aurelia-bridge-jsoneditor": "^2.0.0",
+        "@blackcube/aurelia-bridge-quill": "^2.0.0",
+        "@blackcube/aurelia-bridge-resumablejs": "^2.0.0",
+        "@blackcube/aurelia-kit": "^2.0.0",
+        "@blackcube/aurelia-webauthn": "^2.0.0",
         "aurelia": "^2.0.0-rc.2",
         "jsoneditor": "^10.4.3",
         "quill": "^2.0.3",

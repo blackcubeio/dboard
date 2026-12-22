@@ -1,127 +1,102 @@
 # WebAuthn — Passkey Authentication
 
-FIDO2 passwordless authentication using `web-auth/webauthn-lib` v5.
+The passkeys of the administrators are the ones of [`blackcube/webauthn`](https://github.com/blackcubeio/webauthn): its
+ceremonies, its single-use challenges kept in the cache of the application (in the session when it has none), its passkey model and its catalogue of
+authenticator models. In the browser, [`@blackcube/aurelia-webauthn`](https://www.npmjs.com/package/@blackcube/aurelia-webauthn)
+runs the ceremonies. dboard gives the passkey model of an administrator, the routes and the OAuth2 grant of the login.
 
 ## Configuration
 
-WebAuthn settings are defined in the `webauthn` block of `blackcube/dboard` params:
+The relying party is configured in the `blackcube/webauthn` params of the application:
 
 ```php
-'webauthn' => [
-    'rpId' => null,                   // relying party ID (null = auto-derived from request host)
-    'rpName' => 'Blackcube Admin',    // display name
-    'timeout' => 60000,               // challenge timeout in ms
-    'challengeLength' => 32,          // challenge length in bytes
+'blackcube/webauthn' => [
+    'rpId' => null,            // relying party ID (null = the host of the request)
+    'origin' => null,          // origin checked (null = the origin of the request)
+    'timeout' => null,         // ceremony timeout in ms (60000)
+    'challengeLength' => null, // challenge length in bytes (32)
+    'challengeTtl' => null,    // lifetime of a challenge, in seconds (120)
 ],
 ```
 
-### WebauthnConfig
+The challenges are kept in the `Psr\SimpleCache\CacheInterface` of the application. When it has none (the default
+`ArrayCache` of `yiisoft/cache`, which forgets everything at the end of the request), they are kept in the session,
+which the `SessionMiddleware` of the application opens around the panel.
 
-| Method | Description |
-|---|---|
-| `getRpId(?ServerRequestInterface $request)` | Return `rpId` or extract from request host |
-| `getRpName()` | Return `rpName` or `'Blackcube Admin'` |
-| `getTimeout()` | Challenge timeout in ms |
-| `getChallengeLength()` | Challenge length in bytes |
+## Routes
 
-## Registration flow (attestation)
-
-1. **Client** requests registration options from `GET /account/{id}/passkeys`
-2. **Server** generates `PublicKeyCredentialCreationOptions` (challenge stored in session)
-3. **Client** calls `navigator.credentials.create()` with the options
-4. **Client** sends the attestation response to `POST /account/{id}/passkeys`
-5. **Server** validates via `WebauthnHelper::getAttestationValidator()` and saves the credential
-
-Saving a passkey:
-
-```php
-WebauthnHelper::savePasskey(
-    CredentialRecord $source,
-    string $name,
-    int $administratorId,
-): Passkey
-```
-
-## Authentication flow (assertion)
-
-1. **Client** requests challenge from `POST /auth/challenges`
-2. **Server** generates `PublicKeyCredentialRequestOptions` (challenge stored in session)
-3. **Client** calls `navigator.credentials.get()` with the options
-4. **Client** sends the assertion response to `POST /auth/token` with grant type `passkey`
-5. **Server** validates via `PasskeyGrant` (OAuth2 grant type) and issues JWT tokens
-
-### PasskeyGrant
-
-Custom OAuth2 grant type (`GrantTypeInterface`).
-
-| Method | Description |
-|---|---|
-| `getQueryStringIdentifier()` | Returns `'passkey'` |
-| `validateRequest(RequestInterface, ResponseInterface)` | Validate passkey assertion against stored credential |
-| `getUserId()` | Administrator ID after validation |
-
-## WebauthnHelper
-
-Static utility class for WebAuthn operations.
-
-| Method | Description |
-|---|---|
-| `base64UrlEncode(string)` | URL-safe base64 encoding |
-| `base64UrlDecode(string)` | URL-safe base64 decoding |
-| `getSerializer()` | Symfony Serializer configured for WebAuthn (NONE attestation) |
-| `toArray(mixed $data)` | Serialize WebAuthn object to array |
-| `toObject(array\|string $data, string $class)` | Deserialize to WebAuthn object |
-| `getAttestationValidator()` | Create attestation response validator |
-| `getAssertionValidator()` | Create assertion response validator |
-| `savePasskey(CredentialRecord, string, int)` | Save credential to database |
-
-## Models
-
-### Passkey
-
-| Property | Type | Description |
+| Route | Handler | Ceremony |
 |---|---|---|
-| `id` | `string` | Credential ID |
-| `name` | `string` | User-defined name |
-| `administratorId` | `int` | FK to Administrator |
-| `type` | `string` | Credential type |
-| `attestationType` | `string` | Attestation type |
-| `aaguid` | `?string` | Authenticator model GUID |
-| `credentialPublicKey` | `string` | Public key (base64) |
-| `userHandle` | `string` | User handle |
-| `counter` | `int` | Signature counter |
-| `jsonData` | `?string` | Full credential source JSON |
-| `active` | `bool` | Active flag |
+| `POST <prefix>/account/{id}/passkeys/challenge` | `Account\PasskeysChallenge` | `enrolOptions()`: the registration options of the signed-in administrator |
+| `POST <prefix>/account/{id}/passkeys` | `Account\Passkeys` | `enrol()`: the body `{challenge, name, credential}` |
+| `DELETE <prefix>/account/{id}/passkeys` | `Account\Passkeys` | `remove()`: the `passkeyId` of the body |
+| `GET <prefix>/account/{id}/passkeys` | `Account\PasskeysInit` | the passkeys drawer, the list of the active passkeys |
+| `POST <prefix>/auth/passkeys/challenge` | `Authentication\PasskeyChallenge` | `loginOptions()` |
+| `POST <prefix>/auth/passkeys/token` | `Authentication\PasskeyToken` | `verify()`, through the `passkey` grant |
 
-Relations:
+The account routes answer 404 when `{id}` is not the signed-in administrator. A refused enrolment or removal answers
+the error toast of the panel; the reason goes to the log of the ceremonies.
 
-```php
-$passkey->getAdministratorQuery()   // associated Administrator
-$passkey->getPasskeyDeviceQuery()   // device info via aaguid
-```
+## Registration flow
 
-### PasskeyDevice
+1. The `dboard-passkey-enrol` attribute of the passkeys drawer asks `POST /account/{id}/passkeys/challenge`.
+2. The server draws a challenge and keeps it with the administrator and the user handle, the identifier of the
+   administrator in base64url; the passkeys the administrator already holds are excluded.
+3. The browser calls `navigator.credentials.create()`, then posts `{challenge, name, credential}` to
+   `POST /account/{id}/passkeys`.
+4. `PasskeyCeremonies::enrol()` takes the challenge, verifies the registration and stores the passkey. A key posted
+   without a name is named `Key <date>`.
+5. The answer carries the toast and the reload of the list.
 
-AAGUID device registry. Populated by the `dboard:refreshAaguid` command.
+## Authentication flow
 
-| Property | Type | Description |
-|---|---|---|
-| `aaguid` | `string` | Primary key (GUID) |
-| `name` | `string` | Device model name |
-| `iconLight` | `bool` | Light SVG icon available |
-| `iconDark` | `bool` | Dark SVG icon available |
+1. The `dboard-passkey-login` attribute of the sign-in screen asks `POST /auth/passkeys/challenge`.
+2. The browser calls `navigator.credentials.get()`, then posts `{challenge, credential}` to `POST /auth/passkeys/token`.
+3. `PasskeyToken` hands the body to the OAuth2 server as a `passkey` grant of the `dboard` client. `PasskeyGrant`
+   verifies it with `PasskeyCeremonies::verify()` (the challenge taken once, the passkey known and active, the
+   signature, the counter saved), then requires the owner to be an active administrator.
+4. The tokens are issued as by `POST /auth/token`: the two cookies, and `{redirect}` to the dashboard.
 
-## AAGUID registry
+Every refusal answers `401 invalid_grant` with the same message.
 
-The `dboard:refreshAaguid` console command imports the combined AAGUID registry and extracts SVG device icons.
+## Server classes
+
+| Class | Role |
+|---|---|
+| `Services\PasskeyCeremonies` | extends `AbstractPasskeyCeremonies` of `blackcube/webauthn`, on `Models\Passkey` |
+| `Services\PasskeyGrant` | the `passkey` OAuth2 grant type (`GrantTypeInterface`) |
+| `Models\Passkey` | extends `AbstractPasskey`: the owner is the `administratorId` column; relations `getAdministratorQuery()`, `getPasskeyDeviceQuery()` |
+| `Handlers\Authentication\PasskeyToken` | extends `Token`: sets `grant_type` and `client_id` of the body |
+| `Commands\RefreshDevicesCommand` | `dboard:refreshDevices`, the devices and their icons |
+
+## Browser attributes
+
+| Attribute | Extends | On success | On failure |
+|---|---|---|---|
+| `dboard-passkey-enrol` | `AbstractWebauthnAttribute` | publishes the `toast` and the `ajaxify` of the answer | the error toast given by `error-title` / `error-content` |
+| `dboard-passkey-login` | `AbstractWebauthnAttribute` | goes to the `redirect` of the answer | nothing |
+
+`dboard-passkey-login` removes its `[data-passkey-login="block"]` block, separator included, when the browser cannot do
+WebAuthn: the password form stays. Both dispatch the `webauthn-done` and `webauthn-failed` events of
+`@blackcube/aurelia-webauthn`.
+
+## Tables
+
+`passkeys`: the columns of `blackcube/webauthn` (`id`, `name`, `type`, `attestationType`, `aaguid`,
+`credentialPublicKey`, `userHandle`, `counter`, `transports`, `active`, `dateCreate`, `dateUpdate`) with
+`administratorId` as owner (foreign key to `administrators`, cascade); `aaguid` has no foreign key: a passkey keeps the
+model its authenticator announced, known by the catalogue or not. `passkeyDevices`: `aaguid`, `name`, `iconLight`,
+`iconDark` (the file names of the icons), `dateCreate`, `dateUpdate`.
+
+`M100000000010UpgradePasskeys` brings a base created by an earlier dboard to these columns: the transports of each
+passkey are read from its former JSON record, the foreign key from `aaguid` to the devices goes, the icon flags become
+file names, then the devices are refreshed. The passkeys already enrolled keep working.
+
+## Authenticator models
 
 ```bash
-./yii dboard:refreshAaguid
+./yii dboard:refreshDevices [path]
 ```
 
-Uses `PasskeyService`:
-
-| Method | Description |
-|---|---|
-| `importAaguid()` | Import registry JSON, extract SVG icons, save PasskeyDevice records |
-| `cleanIcons()` | Delete existing SVG icon files |
+Refreshes the `passkeyDevices` table from the AAGUID registry of `blackcube/webauthn` and writes the icons where
+`PasskeysAsset` publishes them from (`@dboard/Assets/Passkeys/Img`), unless another directory is given.

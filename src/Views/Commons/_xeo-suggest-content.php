@@ -5,9 +5,9 @@ declare(strict_types=1);
 /**
  * _xeo-suggest-content.php
  * Partial view for XEO metadata fields (title → nofollow).
- * Rendered inside a bleet-ajaxify zone for partial refresh via suggest.
+ * Rendered inside a blak-ajaxify zone for partial refresh via suggest.
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */

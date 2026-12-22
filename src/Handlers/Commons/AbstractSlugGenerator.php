@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -13,6 +13,7 @@ namespace Blackcube\Dboard\Handlers\Commons;
 use Blackcube\Dboard\DboardConfig;
 use Blackcube\Dcore\Interfaces\SlugGeneratorInterface;
 use Blackcube\Dboard\Components\ActionModel;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Psr\Log\LoggerInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
@@ -28,9 +29,9 @@ use Yiisoft\Yii\View\Renderer\WebViewRenderer;
  * Abstract action for generating slugs for entities.
  * Inherits from AbstractAjaxHandler and uses ActionModel configuration.
  *
- * Pipeline: setupAction() -> setupMethod() -> try { handleMethod() } catch -> prepareOutputData() -> output()
+ * Pipeline (blackcube/handler): setup() -> setupMethod() -> process() -> prepareOutputData() -> output()
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -95,24 +96,14 @@ abstract class AbstractSlugGenerator extends AbstractAjaxHandler
     /**
      * {@inheritdoc}
      */
-    protected function handleMethod(): void
-    {
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    protected function prepareOutputData(): array
+    protected function process(): Output
     {
         $model = $this->models['main'];
         $slug = $this->slugGenerator->getElementSlug($model);
 
-        return [
-            'type' => OutputType::Json->value,
-            'data' => [
-                'elementId' => $model->getId(),
-                'url' => $slug,
-            ],
-        ];
+        return new Output(OutputType::Json, [
+            'elementId' => $model->getId(),
+            'url' => $slug,
+        ]);
     }
 }

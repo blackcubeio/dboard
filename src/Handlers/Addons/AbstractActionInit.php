@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -11,7 +11,7 @@ declare(strict_types=1);
 namespace Blackcube\Dboard\Handlers\Addons;
 
 use Blackcube\Bleet\Bleet;
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\DialogType;
 use Blackcube\Bleet\Enums\UiColor;
 use Blackcube\Bleet\Helper\AureliaCommunication;
@@ -34,7 +34,7 @@ use Yiisoft\Yii\View\Renderer\WebViewRenderer;
  * Confirmation modal (GET) of an action on an add-on. The confirm form POSTs to the same
  * path, handled by the matching action handler. 404 when the action is not open on the add-on.
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -99,7 +99,7 @@ abstract class AbstractActionInit extends AbstractBaseHandler
             ])->getBody();
 
             $response = $this->renderJson([
-                ...AureliaCommunication::dialog(DialogAction::Keep),
+                ...AureliaCommunication::dialog(DialogResponseAction::Keep),
                 ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Modal)
                     ->title($this->getTitle())
                     ->color($this->getColor()->value)

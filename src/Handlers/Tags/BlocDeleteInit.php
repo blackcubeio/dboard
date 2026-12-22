@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -15,12 +15,12 @@ use Blackcube\Dcore\Models\Tag;
 use Blackcube\Dcore\Models\TagBloc;
 use Blackcube\Dboard\Handlers\Commons\AbstractAjaxHandler;
 use Blackcube\Dboard\Components\ActionModel;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Bleet\Bleet;
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\DialogType;
 use Blackcube\Bleet\Helper\AureliaCommunication;
-use Psr\Http\Message\ResponseInterface;
 use Yiisoft\ActiveRecord\ActiveRecord;
 use Yiisoft\Router\CurrentRoute;
 
@@ -28,7 +28,7 @@ use Yiisoft\Router\CurrentRoute;
  * Tag bloc delete init action (GET).
  * Displays delete confirmation modal for a bloc.
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -48,10 +48,10 @@ class BlocDeleteInit extends AbstractAjaxHandler
         ];
     }
 
-    protected function setupAction(): ?ResponseInterface
+    protected function setup(): ?Output
     {
-        $setupResponse = parent::setupAction();
-        if ($setupResponse === null) {
+        $setupOutput = parent::setup();
+        if ($setupOutput === null) {
             $blocId = $this->currentRoute->getArgument('blocId');
             $this->bloc = Bloc::query()
                 ->andWhere([
@@ -76,10 +76,13 @@ class BlocDeleteInit extends AbstractAjaxHandler
             }
         }
 
-        return $setupResponse;
+        return $setupOutput;
     }
 
-    protected function prepareOutputData(): array
+    /**
+     * {@inheritdoc}
+     */
+    protected function process(): Output
     {
         $model = $this->models['main'];
 
@@ -100,16 +103,13 @@ class BlocDeleteInit extends AbstractAjaxHandler
             ),
         ])->getBody();
 
-        return [
-            'type' => OutputType::Json->value,
-            'data' => [
-                ...AureliaCommunication::dialog(DialogAction::Keep),
-                ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Modal)
-                    ->title($this->translator->translate('Delete block', category: 'dboard-content'))
-                    ->danger()
-                    ->content($content)
-                    ->render()),
-            ],
-        ];
+        return new Output(OutputType::Json, [
+            ...AureliaCommunication::dialog(DialogResponseAction::Keep),
+            ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Modal)
+                ->title($this->translator->translate('Delete block', category: 'dboard-content'))
+                ->danger()
+                ->content($content)
+                ->render()),
+        ]);
     }
 }

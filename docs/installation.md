@@ -21,7 +21,7 @@ The package uses `config-plugin` for automatic Yii3 registration:
 | `config/common/params.php` | All | Package parameters |
 | `config/common/di/*.php` | All | DI container definitions (dboard, oauth2) |
 | `config/common/bootstrap.php` | All | `@dboard` alias registration |
-| `config/web/params.php` | Web | View injection registration |
+| `config/web/params.php` | Web | Empty (no web parameters) |
 | `config/console/params.php` | Console | Console commands |
 | `config/routes.php` | Web | Route definitions |
 
@@ -42,14 +42,11 @@ The package uses `config-plugin` for automatic Yii3 registration:
         'algorithm' => 'RS256',
         'temporaryPath' => null,          // temporary directory, defaults to the system one
     ],
-    'webauthn' => [
-        'rpId' => null,                   // relying party ID (auto-derived from domain)
-        'rpName' => 'Blackcube Admin',
-        'timeout' => 60000,               // ms
-        'challengeLength' => 32,          // bytes
-    ],
 ],
 ```
+
+The passkeys are configured in the `blackcube/webauthn` params (relying party, timeout, lifetime of the challenges),
+see [webauthn.md](webauthn.md#configuration). Their challenges are kept in the cache of the application, in the session when it has none.
 
 ### DI bindings
 
@@ -58,7 +55,6 @@ The package uses `config-plugin` for automatic Yii3 registration:
 | `CypherKey` (`oauth2`) | JWT signing from `oauth2` config: with `RS*` the two paths are read when a token is signed and the pair is generated on first use when it is missing, with `HS*` the `hsKey` secret is used as it is given |
 | `DboardConfig` | Aggregated package configuration; extends `Blackcube\Handler\HandlerConfig` (views alias, layout and debug of the panel handlers) |
 | `Modules` | What the declared modules and the active add-ons bring to the panel: RBAC classes, sidebar entries, OAuth2 scopes |
-| `WebauthnConfig` | WebAuthn relying party settings |
 
 `ScopeProvider` and `ViewInjection` are resolved by autowiring (no explicit definition).
 
@@ -78,19 +74,21 @@ The application registers the migration namespace in its own params:
 ],
 ```
 
-9 tables are created:
+11 tables are created:
 
 | Table | Purpose |
 |---|---|
 | `administrators` | Admin users |
-| `passkeyDevices` | WebAuthn device metadata |
-| `passkeys` | WebAuthn credentials |
+| `passkeyDevices` | Authenticator models of `blackcube/webauthn` |
+| `passkeys` | Passkeys of the administrators (`blackcube/webauthn`) |
 | `yii_rbac_item` | RBAC roles and permissions |
 | `yii_rbac_item_child` | RBAC hierarchy |
 | `yii_rbac_assignment` | RBAC user assignments |
 | `refreshTokens` | OAuth2 refresh tokens |
 | `yii_source_message` | i18n source messages |
 | `yii_message` | i18n translations |
+| `oauthClients` | OAuth2 public clients registered on an add-on population |
+| `authorizationCodes` | OAuth2 authorization codes of an add-on population, with their PKCE challenge |
 
 ```bash
 ./yii migrate/up
@@ -107,7 +105,7 @@ A base migrated under the former migration names gets its history rewritten firs
 
 | Command | Purpose |
 |---|---|
-| `dboard:refreshAaguid` | Import/refresh WebAuthn AAGUID device registry |
+| `dboard:refreshDevices [path]` | Refresh the authenticator models and the icons of the passkeys drawer |
 | `dboard:addonList` | List the declared add-ons with their version and status |
 | `dboard:addonActivate <id>` | Activate an add-on: migrations, RBAC items |
 | `dboard:addonUpdate <id>` | Play the pending migrations of an active add-on |
@@ -120,7 +118,7 @@ See [addons.md](addons.md) for add-ons and modules.
 Two methods:
 
 - **JWT (OAuth2)** — password grant via `blackcube/oauth2`, access token in cookie (`HttpOnly=false`), refresh token in cookie (`HttpOnly=true`)
-- **Passkeys (WebAuthn)** — FIDO2 passwordless authentication via `web-auth/webauthn-lib` (see [webauthn.md](webauthn.md))
+- **Passkeys (WebAuthn)** — the ceremonies of `blackcube/webauthn`, run in the browser by `@blackcube/aurelia-webauthn` (see [webauthn.md](webauthn.md))
 
 ## RBAC
 

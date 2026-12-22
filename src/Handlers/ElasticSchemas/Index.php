@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -17,12 +17,13 @@ use Blackcube\Dcore\Models\ElasticSchema;
 use Blackcube\Dcore\Models\Tag;
 use Blackcube\Dboard\Handlers\Commons\AbstractIndex;
 use Yiisoft\Router\CurrentRoute;
+use Blackcube\Handler\Output;
 
 /**
  * ElasticSchemas index action.
  * Builtin schemas are excluded from the listing.
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -39,15 +40,17 @@ class Index extends AbstractIndex
     ]; }
     protected function getSearchColumn(): string { return 'name'; }
 
-    protected function setupAction(): void
+    protected function setup(): ?Output
     {
-        parent::setupAction();
+        $setupOutput = parent::setup();
         $this->query->andWhere([
             'hidden' => false,
         ]);
         $this->paginator = (new ActiveQueryPaginator($this->query))
             ->withPageSize($this->getPageSize())
             ->withCurrentPage((int) $this->getPageForm()->getPage());
+
+        return $setupOutput;
     }
 
     /**
@@ -105,10 +108,12 @@ class Index extends AbstractIndex
         return $items;
     }
 
-    protected function prepareOutputData(): array
+    protected function prepareOutputData(Output $output): Output
     {
-        $outputData = parent::prepareOutputData();
-        $outputData['data']['usedElasticSchemaIds'] = $this->usedElasticSchemaIds;
-        return $outputData;
+        $output = parent::prepareOutputData($output);
+        $output = $output->withMergedParams([
+            'usedElasticSchemaIds' => $this->usedElasticSchemaIds,
+        ]);
+        return $output;
     }
 }

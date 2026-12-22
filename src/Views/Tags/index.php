@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -87,7 +87,7 @@ $nodeOptions = RouteHelper::create()->getTagOptions(query: Tag::query());
             <?php echo Html::form()->close(); ?>
 
             <div class="dboard-surface p-4">
-                <bleet-ajaxify id="tags-list">
+                <blak-ajaxify id="tags-list">
                 <?php
                     $listView = $isFlat === true ? 'Tags/_list_flat' : 'Tags/_list';
                     echo $this->render($listView, [
@@ -101,7 +101,7 @@ $nodeOptions = RouteHelper::create()->getTagOptions(query: Tag::query());
                         'items' => $items ?? null,
                     ]);
                 ?>
-                </bleet-ajaxify>
+                </blak-ajaxify>
             </div>
 
             <div class="mt-6">

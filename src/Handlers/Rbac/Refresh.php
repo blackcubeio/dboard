@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -13,7 +13,7 @@ namespace Blackcube\Dboard\Handlers\Rbac;
 use Blackcube\Dboard\DboardConfig;
 use Blackcube\Dboard\Handlers\Commons\AbstractBaseHandler;
 use Blackcube\Dboard\Services\RbacInitializer;
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\UiLevel;
 use Blackcube\Bleet\Helper\AureliaCommunication;
 use Psr\Http\Message\ResponseFactoryInterface;
@@ -30,7 +30,7 @@ use Yiisoft\Yii\View\Renderer\WebViewRenderer;
 /**
  * RBAC refresh action (POST) — synchronizes DB with code.
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -67,7 +67,7 @@ class Refresh extends AbstractBaseHandler
         $this->rbacInitializer->initialize();
 
         return $this->renderJson([
-            ...AureliaCommunication::dialog(DialogAction::Close),
+            ...AureliaCommunication::dialog(DialogResponseAction::Close),
             ...AureliaCommunication::ajaxify(
                 'rbac-status',
                 $this->urlGenerator->generate('dboard.rbac')

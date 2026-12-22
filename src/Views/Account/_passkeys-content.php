@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -26,8 +26,10 @@ use Yiisoft\Translator\TranslatorInterface;
  * @var CurrentRoute $currentRoute
  */
 
-$challengeUrl = $urlGenerator->generate('dboard.auth.challenges');
-$registerUrl = $urlGenerator->generate('dboard.account.passkeys', [
+$challengeUrl = $urlGenerator->generate('dboard.account.passkeys.challenge', [
+    'id' => $administrator->getId(),
+]);
+$enrolUrl = $urlGenerator->generate('dboard.account.passkeys', [
     'id' => $administrator->getId(),
 ]);
 ?>
@@ -37,19 +39,19 @@ $registerUrl = $urlGenerator->generate('dboard.account.passkeys', [
         <?php echo Bleet::p($translator->translate('Manage your WebAuthn passkeys.', category: 'dboard-modules'))->secondary()->render(); ?>
     </div>
 
-    <bleet-ajaxify id="passkeys-list">
+    <blak-ajaxify id="passkeys-list">
         <?php echo $this->render('Account/_passkeys-list-content', [
             'administrator' => $administrator,
             'passkeysQuery' => $passkeysQuery,
             'urlGenerator' => $urlGenerator,
         ]); ?>
-    </bleet-ajaxify>
+    </blak-ajaxify>
 
     <div class="mt-4">
         <?php
-        $attachAttr = Aurelia::attributesCustomAttribute([
+        $passkeyEnrolAttributes = Aurelia::attributesCustomAttribute([
             'challengeUrl' => $challengeUrl,
-            'registerUrl' => $registerUrl,
+            'enrolUrl' => $enrolUrl,
             'errorTitle' => $translator->translate('Error', category: 'dboard-common'),
             'errorContent' => $translator->translate('Failed to add passkey.', category: 'dboard-common'),
         ]);
@@ -57,7 +59,7 @@ $registerUrl = $urlGenerator->generate('dboard.account.passkeys', [
         <?php echo Bleet::button($translator->translate('Add a passkey', category: 'dboard-modules'))
             ->icon('plus')
             ->primary()
-            ->attribute('dboard-attach-device', $attachAttr)
+            ->attribute('dboard-passkey-enrol', $passkeyEnrolAttributes)
             ->render();
         ?>
     </div>

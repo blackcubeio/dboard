@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -12,79 +12,35 @@ namespace Blackcube\Dboard\Handlers\Commons;
 
 use Blackcube\Bleet\Enums\UiLevel;
 use Blackcube\Bleet\Helper\AureliaCommunication;
-use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
-use Yiisoft\Router\CurrentRoute;
+use Blackcube\Handler\Output;
+use Blackcube\Handler\OutputType;
 
 /**
- * Abstract action for AJAX requests.
- * Implements the complete pipeline execution in handle() with error handling.
- * Exceptions thrown in handleMethod() are caught and returned as JSON error responses.
+ * Pipeline handler of the admin panel answering AJAX requests: an exception thrown by process() is logged and
+ * answered as an error toast (its message in debug mode, a generic one otherwise).
  *
- * Pipeline: setRequest() -> setupAction() -> setupMethod() -> try { handleMethod() } catch -> prepareOutputData() -> output()
- *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
 abstract class AbstractAjaxHandler extends AbstractModelHandler
 {
     /**
-     * Invokes the action and executes the complete pipeline.
-     * Returns early if setupAction() returns a response (e.g., 404 Not Found).
-     * Exceptions in handleMethod() are caught and returned as JSON error toasts.
-     *
-     * @param ServerRequestInterface $request The server request
-     * @return ResponseInterface The response
+     * Logs the exception and answers an error toast. Override it to add actions (close the drawer, the modal).
      */
-    public function handle(ServerRequestInterface $request): ResponseInterface
+    protected function prepareErrorOutput(\Throwable $exception): Output
     {
-        $this->request = $request;
-        $ajaxResponse = $this->setupAction();
-        if ($ajaxResponse === null) {
-            $this->setupMethod();
-
-            $handleMethodException = null;
-            try {
-                $this->handleMethod();
-            } catch (\Throwable $e) {
-                $handleMethodException = $e;
-            }
-
-            if ($handleMethodException !== null) {
-                $ajaxResponse = $this->renderJson($this->prepareErrorOutput($handleMethodException));
-            } else {
-                $outputData = $this->prepareOutputData();
-                $ajaxResponse = $this->output($outputData);
-            }
-        }
-
-        return $ajaxResponse;
-    }
-
-    /**
-     * Prepares the error output in case of an exception.
-     * Returns an error toast by default.
-     * In debug mode, displays the actual exception message.
-     * In production mode, displays a generic error message.
-     * Can be overridden to add additional actions (e.g., close drawer/modal).
-     *
-     * @param \Throwable $e The exception that was thrown
-     * @return array<string, mixed> The error response data (toast format)
-     */
-    protected function prepareErrorOutput(\Throwable $e): array
-    {
-        $this->logger->error($e->getMessage(), [
-            'exception' => $e,
+        $this->logger->error($exception->getMessage(), [
+            'exception' => $exception,
         ]);
-        $message = $this->debug ? $e->getMessage() : 'Internal server error';
+        $message = $this->debug === true ? $exception->getMessage() : 'Internal server error';
 
-        return [
+        return new Output(OutputType::Json, [
             ...AureliaCommunication::toast(
                 $this->translator->translate('Error', category: 'dboard-common'),
                 $message,
                 UiLevel::Danger
-            )
-        ];
+            ),
+        ]);
     }
 }

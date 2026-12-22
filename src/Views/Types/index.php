@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -56,7 +56,7 @@ use Yiisoft\Translator\TranslatorInterface;
             <?php echo Html::form()->close(); ?>
 
             <div class="dboard-surface p-4">
-                <bleet-ajaxify id="types-list">
+                <blak-ajaxify id="types-list">
                 <?php
                     echo $this->render('Types/_list', [
                         'urlGenerator' => $urlGenerator,
@@ -68,7 +68,7 @@ use Yiisoft\Translator\TranslatorInterface;
                         'usedTypeIds' => $usedTypeIds,
                     ]);
                 ?>
-                </bleet-ajaxify>
+                </blak-ajaxify>
             </div>
 
             <div class="mt-6">

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -12,9 +12,10 @@ namespace Blackcube\Dboard\Handlers\Hosts;
 
 use Blackcube\Dcore\Models\Host;
 use Blackcube\Dboard\Handlers\Commons\AbstractPanel;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Bleet\Bleet;
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\DialogType;
 use Blackcube\Bleet\Enums\UiColor;
 use Blackcube\Bleet\Helper\AureliaCommunication;
@@ -24,7 +25,7 @@ use Yiisoft\Router\CurrentRoute;
  * Host toggle init action (GET).
  * Displays toggle confirmation modal, or error if host is protected.
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -46,7 +47,7 @@ class ToggleInit extends AbstractPanel
     /**
      * {@inheritdoc}
      */
-    protected function prepareOutputData(): array
+    protected function prepareOutputData(Output $output): Output
     {
         $model = $this->models['main'];
 
@@ -55,21 +56,18 @@ class ToggleInit extends AbstractPanel
                 'message' => $this->translator->translate('The default host cannot be modified.', category: 'dboard-modules'),
             ])->getBody();
 
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::dialog(DialogAction::Keep),
-                    ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Modal)
-                        ->title($this->translator->translate('Modification not possible', category: 'dboard-modules'))
-                        ->danger()
-                        ->content($content)
-                        ->render()),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::dialog(DialogResponseAction::Keep),
+                ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Modal)
+                    ->title($this->translator->translate('Modification not possible', category: 'dboard-modules'))
+                    ->danger()
+                    ->content($content)
+                    ->render()),
+            ]);
         } else {
-            $outputData = parent::prepareOutputData();
+            $output = parent::prepareOutputData($output);
         }
 
-        return $outputData;
+        return $output;
     }
 }

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -12,9 +12,10 @@ namespace Blackcube\Dboard\Handlers\Xeo;
 
 use Blackcube\Dcore\Models\GlobalXeo;
 use Blackcube\Dboard\Handlers\Commons\AbstractDelete;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Bleet\Bleet;
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\DialogType;
 use Blackcube\Bleet\Helper\AureliaCommunication;
 use Yiisoft\Http\Method;
@@ -24,7 +25,7 @@ use Yiisoft\Router\CurrentRoute;
  * Abstract delete action for GlobalXeo kinds.
  * Handles composite PK (hostId, kind).
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -73,10 +74,10 @@ abstract class AbstractGlobalXeoDelete extends AbstractDelete
         ];
     }
 
-    protected function prepareOutputData(): array
+    protected function prepareOutputData(Output $output): Output
     {
         if ($this->request->getMethod() === Method::DELETE) {
-            $outputData = parent::prepareOutputData();
+            $output = parent::prepareOutputData($output);
         } else {
             $message = $this->translator->translate('{kind, select, Organization{Organization "{name}" will be permanently deleted.} WebSite{Website "{name}" will be permanently deleted.} Sitemap{Additional sitemap "{name}" will be permanently deleted.} other{robots.txt "{name}" will be permanently deleted.}}', [
                 'kind' => $this->getKind(),
@@ -91,19 +92,16 @@ abstract class AbstractGlobalXeoDelete extends AbstractDelete
                 ),
             ])->getBody();
 
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::dialog(DialogAction::Keep),
-                    ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Modal)
-                        ->title($this->translator->translate('Deletion', category: 'dboard-common'))
-                        ->danger()
-                        ->content($content)
-                        ->render()),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::dialog(DialogResponseAction::Keep),
+                ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Modal)
+                    ->title($this->translator->translate('Deletion', category: 'dboard-common'))
+                    ->danger()
+                    ->content($content)
+                    ->render()),
+            ]);
         }
 
-        return $outputData;
+        return $output;
     }
 }

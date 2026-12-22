@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -30,7 +30,7 @@ use Yiisoft\Router\UrlGeneratorInterface;
             <?php echo Widgets::pageHeading($kindLabel)->render(); ?>
 
             <div class="dboard-surface p-4">
-                <bleet-ajaxify id="xeo-website-list">
+                <blak-ajaxify id="xeo-website-list">
                 <?php
                     echo $this->render('Xeo/_list', [
                         'hostData' => $hostData,
@@ -41,6 +41,6 @@ use Yiisoft\Router\UrlGeneratorInterface;
                         'urlGenerator' => $urlGenerator,
                     ]);
                 ?>
-                </bleet-ajaxify>
+                </blak-ajaxify>
             </div>
         </main>

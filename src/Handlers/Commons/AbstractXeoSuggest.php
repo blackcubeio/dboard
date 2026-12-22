@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -16,21 +16,21 @@ use Blackcube\Dcore\Models\ElasticSchema;
 use Blackcube\Dcore\Models\SchemaSchema;
 use Blackcube\Dcore\Models\Slug;
 use Blackcube\Dboard\Components\ActionModel;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Dboard\Models\Forms\XeoForm;
 use Blackcube\Bleet\Enums\UiLevel;
 use Blackcube\Bleet\Helper\AureliaCommunication;
-use Psr\Http\Message\ResponseInterface;
 use Yiisoft\Http\Method;
 
 /**
  * Abstract action for XEO suggest (auto-fill title/description/image from content elastic data).
  *
  * Two modes:
- * - POST: returns JSON with ajaxify event (triggers <bleet-ajaxify> refresh) + toast
- * - GET:  runs suggest algorithm, returns HTML partial (called by <bleet-ajaxify> component)
+ * - POST: returns JSON with ajaxify event (triggers <blak-ajaxify> refresh) + toast
+ * - GET:  runs suggest algorithm, returns HTML partial (called by <blak-ajaxify> component)
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -83,10 +83,10 @@ abstract class AbstractXeoSuggest extends AbstractAjaxHandler
     /**
      * {@inheritdoc}
      */
-    protected function setupAction(): ?ResponseInterface
+    protected function setup(): ?Output
     {
-        $setupResponse = parent::setupAction();
-        if ($setupResponse === null) {
+        $setupOutput = parent::setup();
+        if ($setupOutput === null) {
             $model = $this->models['main'];
 
             if ($model->getSlugId() === null) {
@@ -114,24 +114,15 @@ abstract class AbstractXeoSuggest extends AbstractAjaxHandler
             }
         }
 
-        return $setupResponse;
+        return $setupOutput;
     }
 
     /**
      * {@inheritdoc}
      */
-    protected function setupMethod(): void
+    protected function setupMethod(): ?Output
     {
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    protected function handleMethod(): void
-    {
-        if ($this->request->getMethod() === Method::GET) {
-            $this->suggest();
-        }
+        return null;
     }
 
     /**
@@ -239,8 +230,12 @@ abstract class AbstractXeoSuggest extends AbstractAjaxHandler
     /**
      * {@inheritdoc}
      */
-    protected function prepareOutputData(): array
+    protected function process(): Output
     {
+        if ($this->request->getMethod() === Method::GET) {
+            $this->suggest();
+        }
+
         $fileRoutePrefix = $this->getFileRoutePrefix();
 
         if ($this->request->getMethod() === Method::POST) {
@@ -249,17 +244,14 @@ abstract class AbstractXeoSuggest extends AbstractAjaxHandler
                 $this->extractPrimaryKeysFromModel()
             );
 
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::ajaxify('xeo-suggest', $suggestUrl),
-                    ...AureliaCommunication::toast(
-                        $this->translator->translate('Success', category: 'dboard-common'),
-                        $this->translator->translate('XEO fields suggested from content data.', category: 'dboard-common'),
-                        UiLevel::Success
-                    ),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::ajaxify('xeo-suggest', $suggestUrl),
+                ...AureliaCommunication::toast(
+                    $this->translator->translate('Success', category: 'dboard-common'),
+                    $this->translator->translate('XEO fields suggested from content data.', category: 'dboard-common'),
+                    UiLevel::Success
+                ),
+            ]);
         } else {
             $fileEndpoints = [
                 'upload' => $this->urlGenerator->generate($fileRoutePrefix . '.files.upload'),
@@ -267,16 +259,12 @@ abstract class AbstractXeoSuggest extends AbstractAjaxHandler
                 'delete' => $this->urlGenerator->generate($fileRoutePrefix . '.files.delete'),
             ];
 
-            $outputData = [
-                'type' => OutputType::Partial->value,
-                'view' => 'Commons/_xeo-suggest-content',
-                'data' => [
-                    'formModel' => $this->formModel,
-                    'fileEndpoints' => $fileEndpoints,
-                ],
-            ];
+            $output = new Output(OutputType::Partial, [
+                'formModel' => $this->formModel,
+                'fileEndpoints' => $fileEndpoints,
+            ], 'Commons/_xeo-suggest-content');
         }
 
-        return $outputData;
+        return $output;
     }
 }

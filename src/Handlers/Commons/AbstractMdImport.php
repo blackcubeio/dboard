@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -13,14 +13,14 @@ namespace Blackcube\Dboard\Handlers\Commons;
 use Blackcube\Dboard\DboardConfig;
 use Blackcube\Dcore\Services\ElasticMdService;
 use Blackcube\Dboard\Components\ActionModel;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\UiLevel;
 use Blackcube\Bleet\Helper\AureliaCommunication;
 use Blackcube\Dcore\Services\FileService;
 use Psr\Log\LoggerInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
-use Psr\Http\Message\ResponseInterface;
 use Yiisoft\Aliases\Aliases;
 use Yiisoft\DataResponse\ResponseFactory\JsonResponseFactory;
 use Yiisoft\Router\CurrentRoute;
@@ -32,7 +32,7 @@ use Yiisoft\Yii\View\Renderer\WebViewRenderer;
  * Abstract action for markdown import.
  * POST only: receives a @bltmp file path, reads the markdown, imports it into the model, returns a partial HTML response.
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -101,30 +101,39 @@ abstract class AbstractMdImport extends AbstractAjaxHandler
     /**
      * {@inheritdoc}
      */
-    protected function setupAction(): ?ResponseInterface
+    protected function setup(): ?Output
     {
-        $setupResponse = parent::setupAction();
-        if ($setupResponse === null) {
+        $setupOutput = parent::setup();
+        if ($setupOutput === null) {
             $model = $this->models['main'];
             if ($model->getTypeId() === null) {
                 throw new \RuntimeException('The ' . $this->getEntityLabel() . ' must have a Type for markdown import.');
             }
         }
 
-        return $setupResponse;
+        return $setupOutput;
     }
 
     /**
      * {@inheritdoc}
      */
-    protected function setupMethod(): void
+    protected function setupMethod(): ?Output
     {
+        return null;
+    }
+
+    /**
+     * Returns the file route prefix for file endpoints.
+     */
+    protected function getFileRoutePrefix(): string
+    {
+        return 'dboard.' . strtolower($this->getEntityName() . 's');
     }
 
     /**
      * {@inheritdoc}
      */
-    protected function handleMethod(): void
+    protected function process(): Output
     {
         $model = $this->models['main'];
 
@@ -165,21 +174,7 @@ abstract class AbstractMdImport extends AbstractAjaxHandler
 
             $this->fileService->delete($mdFilePath);
         }
-    }
 
-    /**
-     * Returns the file route prefix for file endpoints.
-     */
-    protected function getFileRoutePrefix(): string
-    {
-        return 'dboard.' . strtolower($this->getEntityName() . 's');
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    protected function prepareOutputData(): array
-    {
         $fileRoutePrefix = $this->getFileRoutePrefix();
         $fileEndpoints = [
             'upload' => $this->urlGenerator->generate($fileRoutePrefix . '.files.upload'),
@@ -189,34 +184,27 @@ abstract class AbstractMdImport extends AbstractAjaxHandler
 
         if ($this->importResult !== null && $this->importResult['success'] === true) {
             $blocsCreated = (int) $this->importResult['blocsCreated'];
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::dialog(DialogAction::RefreshAndClose),
-                    ...AureliaCommunication::toast(
-                        $this->translator->translate('Import successful', category: 'dboard-common'),
-                        $this->translator->translate('{count, plural, one{# block created.} other{# blocks created.}}', [
-                            'count' => $blocsCreated,
-                        ], 'dboard-common'),
-                        UiLevel::Success
-                    ),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::dialog(DialogResponseAction::RefreshAndClose),
+                ...AureliaCommunication::toast(
+                    $this->translator->translate('Import successful', category: 'dboard-common'),
+                    $this->translator->translate('{count, plural, one{# block created.} other{# blocks created.}}', [
+                        'count' => $blocsCreated,
+                    ], 'dboard-common'),
+                    UiLevel::Success
+                ),
+            ]);
         } else {
-            $outputData = [
-                'type' => OutputType::Partial->value,
-                'view' => 'Commons/_md-import-form-content',
-                'data' => [
-                    'importResult' => $this->importResult,
-                    'fileEndpoints' => $fileEndpoints,
-                    'importFormAction' => $this->urlGenerator->generate(
-                        $this->currentRoute->getName(),
-                        $this->extractPrimaryKeysFromModel()
-                    ),
-                ],
-            ];
+            $output = new Output(OutputType::Partial, [
+                'importResult' => $this->importResult,
+                'fileEndpoints' => $fileEndpoints,
+                'importFormAction' => $this->urlGenerator->generate(
+                    $this->currentRoute->getName(),
+                    $this->extractPrimaryKeysFromModel()
+                ),
+            ], 'Commons/_md-import-form-content');
         }
 
-        return $outputData;
+        return $output;
     }
 }

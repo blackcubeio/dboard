@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -53,7 +53,7 @@ use Blackcube\Dboard\Models\Forms\SearchForm;
             <?php echo Html::form()->close(); ?>
 
             <div class="dboard-surface p-4">
-                <bleet-ajaxify id="administrators-list">
+                <blak-ajaxify id="administrators-list">
                 <?php
                     echo $this->render('Administrators/_list', [
                         'urlGenerator' => $urlGenerator,
@@ -63,7 +63,7 @@ use Blackcube\Dboard\Models\Forms\SearchForm;
                         'currentUserId' => $currentUserId,
                     ]);
                 ?>
-                </bleet-ajaxify>
+                </blak-ajaxify>
             </div>
 
             <div class="mt-6">

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -12,6 +12,7 @@ namespace Blackcube\Dboard\Handlers\Commons;
 
 use Blackcube\Dcore\Models\Bloc;
 use Blackcube\Dboard\Components\ActionModel;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Dboard\Models\Forms\BlocForm;
 use Blackcube\Bleet\Enums\AjaxifyAction;
@@ -28,9 +29,9 @@ use Yiisoft\Router\CurrentRoute;
  * Inherits from AbstractAjaxHandler and uses ActionModel configuration.
  * Uses BlocForm with scenario 'add' and normal scope.
  *
- * Pipeline: setupAction() -> setupMethod() -> try { handleMethod() } catch -> prepareOutputData() -> output()
+ * Pipeline (blackcube/handler): setup() -> setupMethod() -> process() -> prepareOutputData() -> output()
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -122,16 +123,16 @@ abstract class AbstractBlocAdd extends AbstractAjaxHandler
      *
      * @return ResponseInterface|null Response if setup failed, null if successful
      */
-    protected function setupAction(): ?ResponseInterface
+    protected function setup(): ?Output
     {
-        $setupResponse = parent::setupAction();
-        if ($setupResponse === null) {
+        $setupOutput = parent::setup();
+        if ($setupOutput === null) {
             $this->blocForm = new BlocForm(translator: $this->translator);
             $this->blocForm->setScenario('add');
             $this->blocForm->load($this->getBodyParams() ?? []);
         }
 
-        return $setupResponse;
+        return $setupOutput;
     }
 
     /**
@@ -155,7 +156,7 @@ abstract class AbstractBlocAdd extends AbstractAjaxHandler
     /**
      * {@inheritdoc}
      */
-    protected function handleMethod(): void
+    protected function process(): Output
     {
         if ($this->request->getMethod() === Method::POST) {
             if ($this->blocForm->validate() === false) {
@@ -220,27 +221,18 @@ abstract class AbstractBlocAdd extends AbstractAjaxHandler
             }
             $this->afterSave(false);
         }
-    }
 
-    /**
-     * {@inheritdoc}
-     */
-    protected function prepareOutputData(): array
-    {
-        return [
-            'type' => OutputType::Json->value,
-            'data' => [
-                ...AureliaCommunication::ajaxify(
-                    $this->getBlocsListId(),
-                    $this->urlGenerator->generate($this->getEditRoute(), $this->extractPrimaryKeysFromModel()),
-                    AjaxifyAction::Refresh,
-                ),
-                ...AureliaCommunication::toast(
-                    $this->translator->translate('Success', category: 'dboard-common'),
-                    $this->translator->translate('Block added.', category: 'dboard-common'),
-                    UiLevel::Success
-                ),
-            ],
-        ];
+        return new Output(OutputType::Json, [
+            ...AureliaCommunication::ajaxify(
+                $this->getBlocsListId(),
+                $this->urlGenerator->generate($this->getEditRoute(), $this->extractPrimaryKeysFromModel()),
+                AjaxifyAction::Refresh,
+            ),
+            ...AureliaCommunication::toast(
+                $this->translator->translate('Success', category: 'dboard-common'),
+                $this->translator->translate('Block added.', category: 'dboard-common'),
+                UiLevel::Success
+            ),
+        ]);
     }
 }
