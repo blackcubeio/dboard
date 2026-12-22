@@ -37,11 +37,5 @@ return [
             'temporaryPath' => null, // Where keys are written before being moved in place
         ],
         'adminTemplatesAlias' => null, // Yii Alias
-        'webauthn' => [
-            'rpId' => null,      // null = derived from domain
-            'rpName' => 'Blackcube Admin',
-            'timeout' => 60000,
-            'challengeLength' => 32,
-        ],
     ],
 ];

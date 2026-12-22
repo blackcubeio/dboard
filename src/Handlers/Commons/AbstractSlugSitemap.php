@@ -14,11 +14,12 @@ use Blackcube\Dcore\Models\Sitemap;
 use Blackcube\Dcore\Models\Slug;
 use Blackcube\Dcore\Models\Xeo;
 use Blackcube\Dboard\Components\ActionModel;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Dboard\Models\Forms\SitemapForm;
 use Blackcube\Dboard\Models\Forms\SlugForm;
 use Blackcube\Bleet\Bleet;
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\DialogType;
 use Blackcube\Bleet\Enums\UiLevel;
 use Blackcube\Bleet\Helper\AureliaCommunication;
@@ -30,7 +31,7 @@ use Yiisoft\Router\CurrentRoute;
  * Abstract action for managing Slug and Sitemap.
  * Inherits from AbstractAjaxHandler and uses ActionModel configuration.
  *
- * Pipeline: setupAction() -> setupMethod() -> try { handleMethod() } catch -> prepareOutputData() -> output()
+ * Pipeline (blackcube/handler): setup() -> setupMethod() -> process() -> prepareOutputData() -> output()
  *
  * @copyright 2010-2026 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
@@ -103,10 +104,10 @@ abstract class AbstractSlugSitemap extends AbstractAjaxHandler
      *
      * @return ResponseInterface|null Response if setup failed, null if successful
      */
-    protected function setupAction(): ?ResponseInterface
+    protected function setup(): ?Output
     {
-        $setupResponse = parent::setupAction();
-        if ($setupResponse === null) {
+        $setupOutput = parent::setup();
+        if ($setupOutput === null) {
             $model = $this->models['main'];
             $entityName = $this->getEntityName();
 
@@ -135,19 +136,20 @@ abstract class AbstractSlugSitemap extends AbstractAjaxHandler
             }
         }
 
-        return $setupResponse;
+        return $setupOutput;
     }
 
     /**
      * {@inheritdoc}
      */
-    protected function setupMethod(): void
+    protected function setupMethod(): ?Output
     {
         if ($this->request->getMethod() === Method::POST) {
             $bodyParams = $this->getBodyParams() ?? [];
             $this->slugForm->load($bodyParams);
             $this->sitemapForm->load($bodyParams);
         }
+        return null;
     }
 
     /**
@@ -171,7 +173,7 @@ abstract class AbstractSlugSitemap extends AbstractAjaxHandler
     /**
      * {@inheritdoc}
      */
-    protected function handleMethod(): void
+    protected function process(): Output
     {
         if ($this->request->getMethod() === Method::POST) {
             $slugValid = $this->slugForm->validate();
@@ -215,28 +217,19 @@ abstract class AbstractSlugSitemap extends AbstractAjaxHandler
                 $this->saved = true;
             }
         }
-    }
 
-    /**
-     * {@inheritdoc}
-     */
-    protected function prepareOutputData(): array
-    {
         $model = $this->models['main'];
         $routeParams = $this->extractPrimaryKeysFromModel();
 
         if ($this->saved === true) {
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::dialog(DialogAction::Close),
-                    ...AureliaCommunication::toast(
-                        $this->translator->translate('Success', category: 'dboard-common'),
-                        $this->translator->translate('Slug and sitemap saved.', category: 'dboard-common'),
-                        UiLevel::Success
-                    ),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::dialog(DialogResponseAction::Close),
+                ...AureliaCommunication::toast(
+                    $this->translator->translate('Success', category: 'dboard-common'),
+                    $this->translator->translate('Slug and sitemap saved.', category: 'dboard-common'),
+                    UiLevel::Success
+                ),
+            ]);
         } else {
             $content = (string) $this->renderPartial('Commons/_slug-sitemap-content', [
                 'model' => $model,
@@ -250,19 +243,16 @@ abstract class AbstractSlugSitemap extends AbstractAjaxHandler
                 ),
             ])->getBody();
 
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::dialog(DialogAction::Keep),
-                    ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Drawer)
-                        ->title('Slug / Sitemap')
-                        ->primary()
-                        ->content($content)
-                        ->render()),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::dialog(DialogResponseAction::Keep),
+                ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Drawer)
+                    ->title('Slug / Sitemap')
+                    ->primary()
+                    ->content($content)
+                    ->render()),
+            ]);
         }
 
-        return $outputData;
+        return $output;
     }
 }

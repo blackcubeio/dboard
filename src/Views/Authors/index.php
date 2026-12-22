@@ -52,7 +52,7 @@ use Yiisoft\Translator\TranslatorInterface;
             <?php echo Html::form()->close(); ?>
 
             <div class="dboard-surface p-4">
-                <bleet-ajaxify id="authors-list">
+                <blak-ajaxify id="authors-list">
                 <?php
                     echo $this->render('Authors/_list', [
                         'urlGenerator' => $urlGenerator,
@@ -61,7 +61,7 @@ use Yiisoft\Translator\TranslatorInterface;
                         'currentRoute' => $currentRoute,
                     ]);
                 ?>
-                </bleet-ajaxify>
+                </blak-ajaxify>
             </div>
 
             <div class="mt-6">

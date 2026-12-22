@@ -14,6 +14,7 @@ use Blackcube\Dcore\Enums\ElasticSchemaKind;
 use Blackcube\Dcore\Models\Bloc;
 use Blackcube\Dcore\Models\ElasticSchema;
 use Blackcube\Dboard\Components\ActionModel;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Dboard\Enums\ReorderMode;
 use Blackcube\Dboard\Enums\TreePosition;
@@ -37,16 +38,16 @@ use Yiisoft\Yii\View\Renderer\WebViewRenderer;
 
 /**
  * Abstract edit action for Hazeltree/Elastic entities with blocs support.
- * Inherits from AbstractPageHandler and uses ActionModel configuration.
+ * Inherits from AbstractModelHandler and uses ActionModel configuration.
  * Supports beforeSave() and afterSave() hooks for custom save logic.
  *
- * Pipeline: setupAction() -> setupMethod() -> handleMethod() -> prepareOutputData() -> output()
+ * Pipeline (blackcube/handler): setup() -> setupMethod() -> process() -> prepareOutputData() -> output()
  *
  * @copyright 2010-2026 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
-abstract class AbstractEdit extends AbstractPageHandler
+abstract class AbstractEdit extends AbstractModelHandler
 {
     /**
      * @var string|null Path to admin templates for blocs
@@ -338,10 +339,10 @@ abstract class AbstractEdit extends AbstractPageHandler
      *
      * @return ResponseInterface|null Response if setup failed, null if successful
      */
-    protected function setupAction(): ?ResponseInterface
+    protected function setup(): ?Output
     {
-        $setupResponse = parent::setupAction();
-        if ($setupResponse === null) {
+        $setupOutput = parent::setup();
+        if ($setupOutput === null) {
             $model = $this->models['main'];
             $this->isHazeltree = $model instanceof HazeltreeInterface;
             $this->isElastic = $model instanceof ElasticInterface;
@@ -399,22 +400,22 @@ abstract class AbstractEdit extends AbstractPageHandler
             }
         }
 
-        return $setupResponse;
+        return $setupOutput;
     }
 
     /**
      * Sets up the method-specific behavior.
      * Loads form models and bloc forms from the request body on POST.
      *
-     * @return void
      */
-    protected function setupMethod(): void
+    protected function setupMethod(): ?Output
     {
-        parent::setupMethod();
+        $setupOutput = parent::setupMethod();
 
         if ($this->hasBlocs === true && $this->request->getMethod() === Method::POST) {
             BlocForm::loadMultiple($this->blocForms, $this->getBodyParams());
         }
+        return $setupOutput;
     }
 
     /**
@@ -546,9 +547,9 @@ abstract class AbstractEdit extends AbstractPageHandler
     }
 
     /**
-     * {@inheritdoc}
+     * On POST, runs a bloc action (ajaxify) or validates the forms and saves the entity with its blocs, moving it in the tree when asked.
      */
-    protected function handleMethod(): void
+    protected function saveFromPost(): void
     {
         if ($this->request->getMethod() === Method::POST) {
             if ($this->isAjaxify() === true && $this->hasBlocs === true) {
@@ -679,48 +680,40 @@ abstract class AbstractEdit extends AbstractPageHandler
     /**
      * {@inheritdoc}
      */
-    protected function prepareOutputData(): array
+    protected function process(): Output
     {
+        $this->saveFromPost();
+
         if ($this->isAjax() === true && $this->hasBlocs === true) {
             $dndMode = ($this->request->getQueryParams()['dndMode'] ?? null) === '1';
             $view = $this->getBlocsView();
             $viewPath = str_starts_with($view, '/') === true ? substr($view, 1) : $this->getViewPrefix() . '/' . $view;
 
-            $outputData = [
-                'type' => OutputType::Partial->value,
-                'view' => $viewPath,
-                'data' => [
-                    'urlGenerator' => $this->urlGenerator,
-                    'model' => $this->models['main'],
-                    'blocForms' => $this->blocForms,
-                    'allowedElasticSchemas' => $this->allowedElasticSchemas,
-                    'adminTemplatesAlias' => $this->adminTemplatesAlias,
-                    'dndMode' => $dndMode,
-                    'reorderRoute' => $this->getBlocReorderRoute(),
-                    'addRoute' => $this->getBlocAddRoute(),
-                    'deleteRoute' => $this->getBlocDeleteRoute(),
-                    'fileEndpoints' => $this->fileEndpoints,
-                    'blocsListId' => $this->getBlocsListId(),
-                    'routeIdParam' => $this->getRouteIdParam(),
-                ],
-            ];
+            $output = new Output(OutputType::Partial, [
+                'urlGenerator' => $this->urlGenerator,
+                'model' => $this->models['main'],
+                'blocForms' => $this->blocForms,
+                'allowedElasticSchemas' => $this->allowedElasticSchemas,
+                'adminTemplatesAlias' => $this->adminTemplatesAlias,
+                'dndMode' => $dndMode,
+                'reorderRoute' => $this->getBlocReorderRoute(),
+                'addRoute' => $this->getBlocAddRoute(),
+                'deleteRoute' => $this->getBlocDeleteRoute(),
+                'fileEndpoints' => $this->fileEndpoints,
+                'blocsListId' => $this->getBlocsListId(),
+                'routeIdParam' => $this->getRouteIdParam(),
+            ], $viewPath);
         } elseif ($this->saveSuccess === true) {
             if ($this->stayOnPageAfterSave() === true) {
-                $outputData = [
-                    'type' => OutputType::Redirect->value,
-                    'data' => [
-                        'route' => $this->currentRoute->getName(),
-                        'params' => $this->currentRoute->getArguments(),
-                    ],
-                ];
+                $output = new Output(OutputType::Redirect, [
+                    'route' => $this->currentRoute->getName(),
+                    'params' => $this->currentRoute->getArguments(),
+                ]);
             } else {
-                $outputData = [
-                    'type' => OutputType::Redirect->value,
-                    'data' => [
-                        'route' => $this->getListRoute(),
-                        'params' => [],
-                    ],
-                ];
+                $output = new Output(OutputType::Redirect, [
+                    'route' => $this->getListRoute(),
+                    'params' => [],
+                ]);
             }
         } else {
             $view = $this->getView();
@@ -753,13 +746,9 @@ abstract class AbstractEdit extends AbstractPageHandler
                 $viewData['routeIdParam'] = $this->getRouteIdParam();
             }
 
-            $outputData = [
-                'type' => OutputType::Render->value,
-                'view' => $viewPath,
-                'data' => $viewData,
-            ];
+            $output = new Output(OutputType::Render, $viewData, $viewPath);
         }
 
-        return $outputData;
+        return $output;
     }
 }

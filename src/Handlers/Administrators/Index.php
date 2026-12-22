@@ -14,6 +14,7 @@ use Blackcube\Dcore\Data\ActiveQueryPaginator;
 use Blackcube\Dboard\Handlers\Commons\AbstractIndex;
 use Blackcube\Dboard\Models\Administrator;
 use Yiisoft\Router\CurrentRoute;
+use Blackcube\Handler\Output;
 
 /**
  * Administrators index action.
@@ -42,7 +43,7 @@ class Index extends AbstractIndex
         ];
     }
 
-    protected function setupAction(): void
+    protected function setup(): ?Output
     {
         $modelClass = $this->getModelClass();
         $this->query = $modelClass::query()
@@ -73,12 +74,16 @@ class Index extends AbstractIndex
         $this->paginator = (new ActiveQueryPaginator($this->query))
             ->withPageSize($this->getPageSize())
             ->withCurrentPage((int) $this->getPageForm()->getPage());
+
+        return null;
     }
 
-    protected function prepareOutputData(): array
+    protected function prepareOutputData(Output $output): Output
     {
-        $outputData = parent::prepareOutputData();
-        $outputData['data']['currentUserId'] = $this->request->getAttribute('userId');
-        return $outputData;
+        $output = parent::prepareOutputData($output);
+        $output = $output->withMergedParams([
+            'currentUserId' => $this->request->getAttribute('userId'),
+        ]);
+        return $output;
     }
 }

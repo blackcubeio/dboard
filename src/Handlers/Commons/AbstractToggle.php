@@ -11,9 +11,10 @@ declare(strict_types=1);
 namespace Blackcube\Dboard\Handlers\Commons;
 
 use Blackcube\Dboard\Components\ActionModel;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Bleet\Bleet;
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\DialogType;
 use Blackcube\Bleet\Enums\UiLevel;
 use Blackcube\Bleet\Helper\AureliaCommunication;
@@ -25,7 +26,7 @@ use Yiisoft\Router\CurrentRoute;
  * Inherits from AbstractAjaxHandler and uses ActionModel configuration.
  * Uses common views from Views/Commons/ for the confirmation modal.
  *
- * Pipeline: setupAction() -> setupMethod() -> try { handleMethod() } catch -> prepareOutputData() -> output()
+ * Pipeline (blackcube/handler): setup() -> setupMethod() -> process() -> prepareOutputData() -> output()
  *
  * @copyright 2010-2026 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
@@ -105,9 +106,23 @@ abstract class AbstractToggle extends AbstractAjaxHandler
     }
 
     /**
+     * Returns the toast message shown once the entity is toggled.
+     * Override this method to give the entity its own translated message.
+     *
+     * @return string The success message
+     */
+    protected function getSuccessMessage(): string
+    {
+        return $this->translator->translate('Element "{name}" has been {status, select, enabled{enabled} other{disabled}}.', [
+            'name' => $this->getModelName(),
+            'status' => $this->models['main']->isActive() === true ? 'enabled' : 'disabled',
+        ], 'dboard-common');
+    }
+
+    /**
      * {@inheritdoc}
      */
-    protected function handleMethod(): void
+    protected function process(): Output
     {
         if ($this->request->getMethod() === Method::POST) {
             $model = $this->models['main'];
@@ -126,46 +141,23 @@ abstract class AbstractToggle extends AbstractAjaxHandler
             }
             $this->afterToggle(false);
         }
-    }
 
-    /**
-     * Returns the toast message shown once the entity is toggled.
-     * Override this method to give the entity its own translated message.
-     *
-     * @return string The success message
-     */
-    protected function getSuccessMessage(): string
-    {
-        return $this->translator->translate('Element "{name}" has been {status, select, enabled{enabled} other{disabled}}.', [
-            'name' => $this->getModelName(),
-            'status' => $this->models['main']->isActive() === true ? 'enabled' : 'disabled',
-        ], 'dboard-common');
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    protected function prepareOutputData(): array
-    {
         $model = $this->models['main'];
         $entityName = $this->getEntityName();
 
         if ($this->request->getMethod() === Method::POST) {
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::dialog(DialogAction::Close),
-                    ...AureliaCommunication::ajaxify(
-                        $this->getListId(),
-                        $this->urlGenerator->generate($this->getListRoute())
-                    ),
-                    ...AureliaCommunication::toast(
-                        $this->translator->translate('Success', category: 'dboard-common'),
-                        $this->getSuccessMessage(),
-                        UiLevel::Success
-                    ),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::dialog(DialogResponseAction::Close),
+                ...AureliaCommunication::ajaxify(
+                    $this->getListId(),
+                    $this->urlGenerator->generate($this->getListRoute())
+                ),
+                ...AureliaCommunication::toast(
+                    $this->translator->translate('Success', category: 'dboard-common'),
+                    $this->getSuccessMessage(),
+                    UiLevel::Success
+                ),
+            ]);
         } else {
             $content = (string) $this->renderPartial('Commons/_toggle-content', [
                 'model' => $model,
@@ -178,19 +170,16 @@ abstract class AbstractToggle extends AbstractAjaxHandler
                 ),
             ])->getBody();
 
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::dialog(DialogAction::Keep),
-                    ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Modal)
-                        ->title($this->translator->translate('Modification', category: 'dboard-common'))
-                        ->warning()
-                        ->content($content)
-                        ->render()),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::dialog(DialogResponseAction::Keep),
+                ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Modal)
+                    ->title($this->translator->translate('Modification', category: 'dboard-common'))
+                    ->warning()
+                    ->content($content)
+                    ->render()),
+            ]);
         }
 
-        return $outputData;
+        return $output;
     }
 }

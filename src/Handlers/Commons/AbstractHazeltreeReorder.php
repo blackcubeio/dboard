@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Blackcube\Dboard\Handlers\Commons;
 
 use Blackcube\Dboard\Components\ActionModel;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Dboard\Enums\TreePosition;
 use Blackcube\Dboard\Models\Forms\HazeltreeReorderForm;
@@ -25,7 +26,7 @@ use Yiisoft\Router\CurrentRoute;
  * Abstract action for Hazeltree tree drag-drop reordering.
  * Inherits from AbstractAjaxHandler and uses ActionModel configuration.
  *
- * Pipeline: setupAction() -> setupMethod() -> try { handleMethod() } catch -> prepareOutputData() -> output()
+ * Pipeline (blackcube/handler): setup() -> setupMethod() -> process() -> prepareOutputData() -> output()
  *
  * @copyright 2010-2026 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
@@ -107,7 +108,7 @@ abstract class AbstractHazeltreeReorder extends AbstractAjaxHandler
      * {@inheritdoc}
      *
      * Note: We don't use ActionModel for source/target because they come from body params,
-     * not from route arguments. We load them manually in setupAction.
+     * not from route arguments. We load them manually in setup().
      */
     protected function getActionModels(): array
     {
@@ -129,10 +130,10 @@ abstract class AbstractHazeltreeReorder extends AbstractAjaxHandler
      *
      * @return ResponseInterface|null Response if setup failed, null if successful
      */
-    protected function setupAction(): ?ResponseInterface
+    protected function setup(): ?Output
     {
-        $setupResponse = parent::setupAction();
-        if ($setupResponse === null) {
+        $setupOutput = parent::setup();
+        if ($setupOutput === null) {
             $bodyParams = $this->getBodyParams() ?? [];
 
             $this->reorderForm = new HazeltreeReorderForm(translator: $this->translator);
@@ -179,7 +180,7 @@ abstract class AbstractHazeltreeReorder extends AbstractAjaxHandler
             $this->validateMove();
         }
 
-        return $setupResponse;
+        return $setupOutput;
     }
 
     /**
@@ -221,8 +222,9 @@ abstract class AbstractHazeltreeReorder extends AbstractAjaxHandler
     /**
      * {@inheritdoc}
      */
-    protected function setupMethod(): void
+    protected function setupMethod(): ?Output
     {
+        return null;
     }
 
     /**
@@ -248,7 +250,7 @@ abstract class AbstractHazeltreeReorder extends AbstractAjaxHandler
     /**
      * {@inheritdoc}
      */
-    protected function handleMethod(): void
+    protected function process(): Output
     {
         $this->beforeReorder(false);
 
@@ -265,31 +267,22 @@ abstract class AbstractHazeltreeReorder extends AbstractAjaxHandler
         $this->afterReorder(false);
 
         $this->moved = true;
-    }
 
-    /**
-     * {@inheritdoc}
-     */
-    protected function prepareOutputData(): array
-    {
         $entityName = $this->getEntityName();
 
-        return [
-            'type' => OutputType::Json->value,
-            'data' => [
-                ...AureliaCommunication::ajaxify(
-                    $this->getListId(),
-                    $this->urlGenerator->generate($this->getListRoute()),
-                    AjaxifyAction::Refresh
-                ),
-                ...AureliaCommunication::toast(
-                    $this->translator->translate('Success', category: 'dboard-common'),
-                    $this->translator->translate('{entity, select, content{Content moved.} tag{Tag moved.} menu{Menu moved.} llmMenu{LLM menu moved.} other{Element moved.}}', [
-                        'entity' => $entityName,
-                    ], 'dboard-common'),
-                    UiLevel::Success
-                ),
-            ],
-        ];
+        return new Output(OutputType::Json, [
+            ...AureliaCommunication::ajaxify(
+                $this->getListId(),
+                $this->urlGenerator->generate($this->getListRoute()),
+                AjaxifyAction::Refresh
+            ),
+            ...AureliaCommunication::toast(
+                $this->translator->translate('Success', category: 'dboard-common'),
+                $this->translator->translate('{entity, select, content{Content moved.} tag{Tag moved.} menu{Menu moved.} llmMenu{LLM menu moved.} other{Element moved.}}', [
+                    'entity' => $entityName,
+                ], 'dboard-common'),
+                UiLevel::Success
+            ),
+        ]);
     }
 }

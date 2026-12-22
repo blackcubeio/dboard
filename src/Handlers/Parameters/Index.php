@@ -14,6 +14,7 @@ use Blackcube\Dcore\Data\ActiveQueryPaginator;
 use Blackcube\Dcore\Models\Parameter;
 use Blackcube\Dboard\Handlers\Commons\AbstractIndex;
 use Yiisoft\Router\CurrentRoute;
+use Blackcube\Handler\Output;
 
 /**
  * Parameters index action.
@@ -32,9 +33,9 @@ class Index extends AbstractIndex
     ]; }
 
     /**
-     * Overrides setupAction to search on 3 columns (domain, name, value).
+     * Overrides setup to search on 3 columns (domain, name, value).
      */
-    protected function setupAction(): void
+    protected function setup(): ?Output
     {
         $modelClass = $this->getModelClass();
         $this->query = $modelClass::query()
@@ -65,5 +66,7 @@ class Index extends AbstractIndex
         $this->paginator = (new ActiveQueryPaginator($this->query))
             ->withPageSize($this->getPageSize())
             ->withCurrentPage((int) $this->getPageForm()->getPage());
+
+        return null;
     }
 }

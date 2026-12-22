@@ -15,6 +15,7 @@ use Blackcube\Dboard\Handlers\Commons\AbstractBaseHandler;
 use Blackcube\Dboard\Middlewares\JwtAuthMiddleware;
 use Blackcube\Dboard\Models\Administrator;
 use Blackcube\Dboard\Services\Client;
+use Blackcube\Dboard\Services\PasskeyCeremonies;
 use Blackcube\Dboard\Services\PasskeyGrant;
 use Blackcube\Dboard\Services\RefreshToken;
 use Blackcube\Oauth2\PopulationConfig;
@@ -53,6 +54,7 @@ class Token extends AbstractBaseHandler
         Aliases $aliases,
         TranslatorInterface $translator,
         protected StreamFactoryInterface $streamFactory,
+        protected PasskeyCeremonies $passkeyCeremonies,
     ) {
         parent::__construct(
             logger: $logger,
@@ -95,7 +97,7 @@ class Token extends AbstractBaseHandler
             cypherKeyClass: $config->cypherKeyQueryClass,
         );
 
-        $passkeyGrant = new PasskeyGrant($storage, $this->dboardConfig->webauthnConfig, $request);
+        $passkeyGrant = new PasskeyGrant($this->passkeyCeremonies, $request);
 
         $server = Oauth2ServerFactory::create($storage, $config, [
             $passkeyGrant,
@@ -109,10 +111,18 @@ class Token extends AbstractBaseHandler
         return $this->convertResponse($oauth2Response);
     }
 
+    /**
+     * The parameters of the token request, as the body carries them; a route that serves one grant sets it here.
+     */
+    protected function prepareTokenParameters(array $tokenParameters): array
+    {
+        return $tokenParameters;
+    }
+
     private function convertRequest(ServerRequestInterface $request): Oauth2Request
     {
         $parsedBody = $request->getParsedBody();
-        $post = is_array($parsedBody) === true ? $parsedBody : [];
+        $post = $this->prepareTokenParameters(is_array($parsedBody) === true ? $parsedBody : []);
 
         return new Oauth2Request(
             query: $request->getQueryParams(),

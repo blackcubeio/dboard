@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -35,7 +35,7 @@ use Yiisoft\Translator\TranslatorInterface;
     <div class="w-full max-w-xl">
         <div class="flex flex-col items-center">
             <div class="rounded-xl bg-primary-950 p-2 text-white dark:bg-white/10">
-                <?php echo Bleet::svg()
+                <?php echo Bleet::icon()
                         ->logo('blackcube')
                         ->addClass('size-16');
                 ?>

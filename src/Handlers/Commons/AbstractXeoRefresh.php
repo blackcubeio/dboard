@@ -15,8 +15,9 @@ use Blackcube\Dcore\Models\Slug;
 use Blackcube\Dcore\Models\Xeo;
 use Blackcube\Dcore\Services\XeoRefreshService;
 use Blackcube\Dboard\Components\ActionModel;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\UiLevel;
 use Blackcube\Bleet\Helper\AureliaCommunication;
 use Psr\Log\LoggerInterface;
@@ -34,7 +35,7 @@ use Yiisoft\Yii\View\Renderer\WebViewRenderer;
  * Abstract action for XEO refresh (regenerate xeo blocs from article blocs via SchemaSchema mapping).
  * POST-only. Deletes existing xeo blocs, then creates new ones from article schema + article blocs.
  *
- * Pipeline: setupAction() -> setupMethod() -> try { handleMethod() } catch -> prepareOutputData() -> output()
+ * Pipeline (blackcube/handler): setup() -> setupMethod() -> process() -> prepareOutputData() -> output()
  *
  * @copyright 2010-2026 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
@@ -133,10 +134,10 @@ abstract class AbstractXeoRefresh extends AbstractAjaxHandler
      *
      * @return ResponseInterface|null Response if setup failed, null if successful
      */
-    protected function setupAction(): ?ResponseInterface
+    protected function setup(): ?Output
     {
-        $setupResponse = parent::setupAction();
-        if ($setupResponse === null) {
+        $setupOutput = parent::setup();
+        if ($setupOutput === null) {
             $model = $this->models['main'];
             $entityName = $this->getEntityName();
 
@@ -160,62 +161,49 @@ abstract class AbstractXeoRefresh extends AbstractAjaxHandler
             }
         }
 
-        return $setupResponse;
+        return $setupOutput;
     }
 
     /**
      * {@inheritdoc}
      */
-    protected function setupMethod(): void
+    protected function setupMethod(): ?Output
     {
+        return null;
     }
 
     /**
-     * {@inheritdoc}
-     *
      * 1. Delete existing xeo blocs (pivot + bloc + files)
      * 2. Article schema → SchemaSchema → create xeo blocs (order = 0 * 10000 + xeoSchemaId)
      * 3. Article blocs in order → SchemaSchema → create xeo blocs (order = position * 10000 + xeoSchemaId)
      */
-    protected function handleMethod(): void
+    protected function process(): Output
     {
         if ($this->request->getMethod() === Method::POST) {
             $this->xeoRefreshService->refresh($this->models['main'], $this->xeo);
 
             $this->refreshed = true;
         }
-    }
 
-    /**
-     * {@inheritdoc}
-     */
-    protected function prepareOutputData(): array
-    {
         if ($this->refreshed === true) {
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::dialog(DialogAction::Close),
-                    ...AureliaCommunication::toast(
-                        $this->translator->translate('Success', category: 'dboard-common'),
-                        $this->translator->translate('Structured data refreshed.', category: 'dboard-common'),
-                        UiLevel::Success
-                    ),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::dialog(DialogResponseAction::Close),
+                ...AureliaCommunication::toast(
+                    $this->translator->translate('Success', category: 'dboard-common'),
+                    $this->translator->translate('Structured data refreshed.', category: 'dboard-common'),
+                    UiLevel::Success
+                ),
+            ]);
         } else {
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::toast(
-                        $this->translator->translate('Error', category: 'dboard-common'),
-                        $this->translator->translate('Method not supported.', category: 'dboard-common'),
-                        UiLevel::Danger
-                    ),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::toast(
+                    $this->translator->translate('Error', category: 'dboard-common'),
+                    $this->translator->translate('Method not supported.', category: 'dboard-common'),
+                    UiLevel::Danger
+                ),
+            ]);
         }
 
-        return $outputData;
+        return $output;
     }
 }

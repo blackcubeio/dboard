@@ -14,6 +14,7 @@ use Blackcube\Dcore\Models\Host;
 use Blackcube\Dcore\Models\Menu;
 use Blackcube\Dcore\Models\Slug;
 use Blackcube\Dboard\Handlers\Commons\AbstractIndex;
+use Blackcube\Handler\Output;
 
 /**
  * Hosts index action.
@@ -78,10 +79,12 @@ class Index extends AbstractIndex
         return $items;
     }
 
-    protected function prepareOutputData(): array
+    protected function prepareOutputData(Output $output): Output
     {
-        $outputData = parent::prepareOutputData();
-        $outputData['data']['usedHostIds'] = $this->usedHostIds;
-        return $outputData;
+        $output = parent::prepareOutputData($output);
+        $output = $output->withMergedParams([
+            'usedHostIds' => $this->usedHostIds,
+        ]);
+        return $output;
     }
 }

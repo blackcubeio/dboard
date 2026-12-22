@@ -10,26 +10,40 @@ declare(strict_types=1);
 
 namespace Blackcube\Dboard\Handlers\Commons;
 
+use Blackcube\Dboard\DboardConfig;
+use Blackcube\Dboard\Traits\DboardViewsTrait;
 use Blackcube\Dcore\Data\ActiveQueryPaginator;
+use Blackcube\Handler\AbstractPipelineHandler;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Dboard\Models\Forms\PageForm;
 use Blackcube\Dboard\Models\Forms\SearchForm;
-use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Message\ResponseFactoryInterface;
+use Psr\Log\LoggerInterface;
 use Yiisoft\ActiveRecord\ActiveQuery;
 use Yiisoft\ActiveRecord\ActiveRecordInterface;
+use Yiisoft\Aliases\Aliases;
+use Yiisoft\DataResponse\ResponseFactory\JsonResponseFactory;
+use Yiisoft\Router\CurrentRoute;
+use Yiisoft\Router\UrlGeneratorInterface;
+use Yiisoft\Session\SessionInterface;
+use Yiisoft\Translator\TranslatorInterface;
+use Yiisoft\Yii\View\Renderer\WebViewRenderer;
 
 /**
  * Abstract index action for listing models with pagination and search.
  * Uses SearchForm and PageForm with lazy loading for handling request parameters.
- * Follows the standardized pipeline: setupAction() -> prepareOutputData() -> output()
+ * Pipeline (blackcube/handler): setup() builds the query and its paginator, process() renders the page (the list
+ * alone for an AJAX request), prepareOutputData() lets a subclass complete the view parameters.
  *
  * @copyright 2010-2026 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
-abstract class AbstractIndex extends AbstractSessionHandler
+abstract class AbstractIndex extends AbstractPipelineHandler implements ViewsAliasInterface
 {
+    use DboardViewsTrait;
+
     /**
      * @var SearchForm|null The search form instance
      */
@@ -49,6 +63,30 @@ abstract class AbstractIndex extends AbstractSessionHandler
      * @var ActiveQueryPaginator|null The paginator instance
      */
     protected ?ActiveQueryPaginator $paginator = null;
+
+    public function __construct(
+        LoggerInterface $logger,
+        protected DboardConfig $dboardConfig,
+        WebViewRenderer $viewRenderer,
+        ResponseFactoryInterface $responseFactory,
+        JsonResponseFactory $jsonResponseFactory,
+        UrlGeneratorInterface $urlGenerator,
+        Aliases $aliases,
+        protected TranslatorInterface $translator,
+        protected SessionInterface $session,
+        CurrentRoute $currentRoute,
+    ) {
+        parent::__construct(
+            logger: $logger,
+            config: $dboardConfig,
+            viewRenderer: $viewRenderer,
+            responseFactory: $responseFactory,
+            jsonResponseFactory: $jsonResponseFactory,
+            urlGenerator: $urlGenerator,
+            aliases: $aliases,
+            currentRoute: $currentRoute,
+        );
+    }
 
     /**
      * Returns the model class name.
@@ -155,25 +193,9 @@ abstract class AbstractIndex extends AbstractSessionHandler
     }
 
     /**
-     * Invokes the action and executes the pipeline.
-     *
-     * @param ServerRequestInterface $request The server request
-     * @return ResponseInterface The response
+     * Builds the query with search and pagination.
      */
-    public function handle(ServerRequestInterface $request): ResponseInterface
-    {
-        $this->request = $request;
-        $this->setupAction();
-        $outputData = $this->prepareOutputData();
-        return $this->output($outputData);
-    }
-
-    /**
-     * Sets up the action by building the query with search and pagination.
-     *
-     * @return void
-     */
-    protected function setupAction(): void
+    protected function setup(): ?Output
     {
         $modelClass = $this->getModelClass();
         $this->query = $modelClass::query()
@@ -190,6 +212,8 @@ abstract class AbstractIndex extends AbstractSessionHandler
         $this->paginator = (new ActiveQueryPaginator($this->query))
             ->withPageSize($this->getPageSize())
             ->withCurrentPage((int) $this->getPageForm()->getPage());
+
+        return null;
     }
 
     /**
@@ -231,47 +255,28 @@ abstract class AbstractIndex extends AbstractSessionHandler
     }
 
     /**
-     * Prepares the output data for rendering.
-     *
-     * @return array{type: string, view: string, data: array<string, mixed>} Output configuration
+     * Renders the page, or the list alone for an AJAX request.
      */
-    protected function prepareOutputData(): array
+    protected function process(): Output
     {
         $view = $this->isAjax() === true ? $this->getListView() : $this->getView();
         $viewPath = str_starts_with($view, '/') === true ? substr($view, 1) : $this->getViewPrefix() . '/' . $view;
+        $outputType = $this->isAjax() === true ? OutputType::Partial : OutputType::Render;
 
-        $outputData = [
-            'type' => $this->isAjax() === true ? OutputType::Partial->value : OutputType::Render->value,
-            'view' => $viewPath,
-            'data' => [
-                'paginator' => $this->paginator,
-                'searchForm' => $this->getSearchForm(),
-                'pageForm' => $this->getPageForm(),
-                'urlGenerator' => $this->urlGenerator,
-                'currentRoute' => $this->currentRoute,
-                'levelOffset' => $this->getLevelOffset(),
-            ],
+        $viewParams = [
+            'paginator' => $this->paginator,
+            'searchForm' => $this->getSearchForm(),
+            'pageForm' => $this->getPageForm(),
+            'urlGenerator' => $this->urlGenerator,
+            'currentRoute' => $this->currentRoute,
+            'levelOffset' => $this->getLevelOffset(),
         ];
 
         $items = $this->eagerLoad();
         if ($items !== null) {
-            $outputData['data']['items'] = $items;
+            $viewParams['items'] = $items;
         }
 
-        return $outputData;
-    }
-
-    /**
-     * Dispatches the output based on the output data type.
-     *
-     * @param array{type: string, view: string, data: array<string, mixed>} $outputData The output configuration
-     * @return ResponseInterface The response
-     */
-    protected function output(array $outputData): ResponseInterface
-    {
-        return match ($outputData['type']) {
-            'render' => $this->render($outputData['view'], $outputData['data']),
-            'partial' => $this->renderPartial($outputData['view'], $outputData['data']),
-        };
+        return new Output($outputType, $viewParams, $viewPath);
     }
 }

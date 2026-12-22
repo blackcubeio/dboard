@@ -216,5 +216,3 @@ composer update
 ./yii upgrade
 ./yii migrate/up
 ```
-
-The block `'blackcube/dboard' => 'addons'` of the application params is gone: an add-on formerly declared there now declares itself, and is activated from the Addons screen or by `dboard:addonActivate`. Its migration namespace leaves the `sourceNamespaces` of the application.

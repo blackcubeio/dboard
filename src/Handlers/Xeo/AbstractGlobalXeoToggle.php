@@ -12,9 +12,10 @@ namespace Blackcube\Dboard\Handlers\Xeo;
 
 use Blackcube\Dcore\Models\GlobalXeo;
 use Blackcube\Dboard\Handlers\Commons\AbstractToggle;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Bleet\Bleet;
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\DialogType;
 use Blackcube\Bleet\Helper\AureliaCommunication;
 use Yiisoft\Http\Method;
@@ -73,12 +74,12 @@ abstract class AbstractGlobalXeoToggle extends AbstractToggle
         ];
     }
 
-    protected function prepareOutputData(): array
+    protected function prepareOutputData(Output $output): Output
     {
         $model = $this->models['main'];
 
         if ($this->request->getMethod() === Method::POST) {
-            $outputData = parent::prepareOutputData();
+            $output = parent::prepareOutputData($output);
         } else {
             $message = $this->translator->translate('{kind, select, Organization{Organization "{name}" will be {status, select, enabled{enabled} other{disabled}}.} WebSite{Website "{name}" will be {status, select, enabled{enabled} other{disabled}}.} Sitemap{Additional sitemap "{name}" will be {status, select, enabled{enabled} other{disabled}}.} other{robots.txt "{name}" will be {status, select, enabled{enabled} other{disabled}}.}}', [
                 'kind' => $this->getKind(),
@@ -94,19 +95,16 @@ abstract class AbstractGlobalXeoToggle extends AbstractToggle
                 ),
             ])->getBody();
 
-            $outputData = [
-                'type' => OutputType::Json->value,
-                'data' => [
-                    ...AureliaCommunication::dialog(DialogAction::Keep),
-                    ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Modal)
-                        ->title($this->translator->translate('Modification', category: 'dboard-common'))
-                        ->warning()
-                        ->content($content)
-                        ->render()),
-                ],
-            ];
+            $output = new Output(OutputType::Json, [
+                ...AureliaCommunication::dialog(DialogResponseAction::Keep),
+                ...AureliaCommunication::dialogContent(Bleet::dialogFrame(DialogType::Modal)
+                    ->title($this->translator->translate('Modification', category: 'dboard-common'))
+                    ->warning()
+                    ->content($content)
+                    ->render()),
+            ]);
         }
 
-        return $outputData;
+        return $output;
     }
 }

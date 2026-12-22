@@ -12,7 +12,7 @@ namespace Blackcube\Dboard\Handlers\Tags;
 
 use Blackcube\Dcore\Models\Tag;
 use Blackcube\Dboard\Handlers\Commons\AbstractTranslations;
-use Psr\Http\Message\ResponseInterface;
+use Blackcube\Handler\Output;
 
 /**
  * Tag translations drawer action.
@@ -28,10 +28,10 @@ class Translations extends AbstractTranslations
     protected function getEntityName(): string { return 'tag'; }
     protected function getTranslationsListId(): string { return 'tag-translations'; }
 
-    protected function setupAction(): ?ResponseInterface
+    protected function setup(): ?Output
     {
-        $setupResponse = parent::setupAction();
-        if ($setupResponse === null) {
+        $setupOutput = parent::setup();
+        if ($setupOutput === null) {
             $model = $this->models['main'];
             $level = $model->getLevel();
             $sameLevelOrphans = [];
@@ -43,6 +43,6 @@ class Translations extends AbstractTranslations
             $this->orphans = $sameLevelOrphans;
         }
 
-        return $setupResponse;
+        return $setupOutput;
     }
 }

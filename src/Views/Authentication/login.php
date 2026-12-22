@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -24,7 +24,7 @@ use Yiisoft\Translator\TranslatorInterface;
  * the workbench, to the right. On a phone the panel is gone and the brand
  * sits above the form; the photo is a background, so it is not fetched there.
  *
- * The passkey comes before the password. The dboard-login-device attribute
+ * The passkey comes before the password. The dboard-passkey-login attribute
  * removes its whole block, separator included, when the browser cannot do
  * WebAuthn: the password form is always there.
  *
@@ -44,9 +44,9 @@ $loginQuery = [];
 if ($returnUrl !== null):
     $loginQuery['redirect'] = $returnUrl;
 endif;
-$loginDeviceAttributes = Aurelia::attributesCustomAttribute([
-    'challengeUrl' => $urlGenerator->generate('dboard.auth.challenges'),
-    'tokenUrl' => $urlGenerator->generate('dboard.auth.token'),
+$passkeyLoginAttributes = Aurelia::attributesCustomAttribute([
+    'challengeUrl' => $urlGenerator->generate('dboard.auth.passkeys.challenge'),
+    'tokenUrl' => $urlGenerator->generate('dboard.auth.passkeys.token'),
 ]);
 
 ?>
@@ -62,7 +62,7 @@ $loginDeviceAttributes = Aurelia::attributesCustomAttribute([
         <div class="bg-veil absolute inset-0" aria-hidden="true"></div>
         <div class="relative flex items-center gap-3">
             <div class="flex size-9 items-center justify-center rounded-lg bg-white/10 text-white">
-                <?php echo Bleet::svg()->logo('blackcube')->addClass('size-5'); ?>
+                <?php echo Bleet::icon()->logo('blackcube')->addClass('size-5'); ?>
             </div>
             <span class="text-xl font-semibold tracking-tight text-white">Dboard</span>
         </div>
@@ -77,20 +77,20 @@ $loginDeviceAttributes = Aurelia::attributesCustomAttribute([
         <div class="w-full max-w-sm">
             <div class="mb-10 flex items-center gap-2.5 lg:hidden">
                 <div class="flex size-8 items-center justify-center rounded-lg bg-primary-950 text-white dark:bg-white/10">
-                    <?php echo Bleet::svg()->logo('blackcube')->addClass('size-4'); ?>
+                    <?php echo Bleet::icon()->logo('blackcube')->addClass('size-4'); ?>
                 </div>
                 <span class="text-lg font-semibold tracking-tight text-secondary-950 dark:text-white">Dboard</span>
             </div>
             <h1 class="text-2xl font-semibold tracking-tight text-secondary-950 dark:text-white"><?php echo Html::encode($translator->translate('Sign in', category: 'dboard-modules')); ?></h1>
             <p class="mt-2 text-sm text-secondary-500 dark:text-secondary-400"><?php echo Html::encode($translator->translate('Use your passkey or your password.', category: 'dboard-modules')); ?></p>
             <div class="mt-8 space-y-6">
-                <div class="space-y-6" data-login-device="block">
+                <div class="space-y-6" data-passkey-login="block">
                     <?php echo Bleet::button($translator->translate('Sign in with a passkey', category: 'dboard-modules'))
                         ->icon('finger-print')
                         ->ghost()
                         ->secondary()
                         ->addButtonClass('w-full', 'justify-center', 'bg-white', 'dark:bg-white/5')
-                        ->attribute('dboard-login-device', $loginDeviceAttributes); ?>
+                        ->attribute('dboard-passkey-login', $passkeyLoginAttributes); ?>
                     <div class="relative">
                         <div class="absolute inset-0 flex items-center" aria-hidden="true">
                             <div class="w-full border-t border-secondary-200 dark:border-white/10"></div>

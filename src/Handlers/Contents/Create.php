@@ -14,6 +14,7 @@ use Blackcube\Dcore\Models\Content;
 use Blackcube\Dcore\Models\Language;
 use Blackcube\Dcore\Models\Type;
 use Blackcube\Dboard\Handlers\Commons\AbstractCreate;
+use Blackcube\Handler\Output;
 use Blackcube\Handler\OutputType;
 use Blackcube\Dboard\Enums\TreePosition;
 use Blackcube\Dboard\Models\Forms\ContentForm;
@@ -50,18 +51,20 @@ class Create extends AbstractCreate
         return $defaultMoveTarget;
     }
 
-    protected function prepareOutputData(): array
+    protected function prepareOutputData(Output $output): Output
     {
-        $outputData = parent::prepareOutputData();
-        if ($outputData['type'] === OutputType::Render->value) {
-            $outputData['data']['languageQuery'] = Language::query()->active()->orderBy([
-                'name' => SORT_ASC,
-            ]);
-            $outputData['data']['typeQuery'] = Type::query()->orderBy([
-                'name' => SORT_ASC,
+        $output = parent::prepareOutputData($output);
+        if ($output->getType() === OutputType::Render) {
+            $output = $output->withMergedParams([
+                'languageQuery' => Language::query()->active()->orderBy([
+                    'name' => SORT_ASC,
+                ]),
+                'typeQuery' => Type::query()->orderBy([
+                    'name' => SORT_ASC,
+                ]),
             ]);
         }
 
-        return $outputData;
+        return $output;
     }
 }

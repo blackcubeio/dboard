@@ -16,6 +16,7 @@ use Blackcube\Dcore\Models\Tag;
 use Blackcube\Dcore\Models\Type;
 use Blackcube\Dboard\Handlers\Commons\AbstractIndex;
 use Yiisoft\Router\CurrentRoute;
+use Blackcube\Handler\Output;
 
 /**
  * Types index action.
@@ -36,9 +37,9 @@ class Index extends AbstractIndex
     ]; }
 
     /**
-     * Overrides setupAction to search on 2 columns (name, handler).
+     * Overrides setup to search on 2 columns (name, handler).
      */
-    protected function setupAction(): void
+    protected function setup(): ?Output
     {
         $modelClass = $this->getModelClass();
         $this->query = $modelClass::query()
@@ -64,6 +65,8 @@ class Index extends AbstractIndex
         $this->paginator = (new ActiveQueryPaginator($this->query))
             ->withPageSize($this->getPageSize())
             ->withCurrentPage((int) $this->getPageForm()->getPage());
+
+        return null;
     }
 
     /**
@@ -110,10 +113,12 @@ class Index extends AbstractIndex
         return $items;
     }
 
-    protected function prepareOutputData(): array
+    protected function prepareOutputData(Output $output): Output
     {
-        $outputData = parent::prepareOutputData();
-        $outputData['data']['usedTypeIds'] = $this->usedTypeIds;
-        return $outputData;
+        $output = parent::prepareOutputData($output);
+        $output = $output->withMergedParams([
+            'usedTypeIds' => $this->usedTypeIds,
+        ]);
+        return $output;
     }
 }

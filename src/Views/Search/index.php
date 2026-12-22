@@ -101,7 +101,7 @@ $searchUrl = $urlGenerator->generate('dboard.search');
     </div>
 
     <div class="dboard-surface p-4">
-        <bleet-ajaxify id="search-results">
+        <blak-ajaxify id="search-results">
         <?php
             echo $this->render('Search/_results', [
                 'urlGenerator' => $urlGenerator,
@@ -114,7 +114,7 @@ $searchUrl = $urlGenerator->generate('dboard.search');
                 'currentRoute' => $currentRoute,
             ]);
         ?>
-        </bleet-ajaxify>
+        </blak-ajaxify>
     </div>
     <?php echo Html::closeTag('form'); ?>
 </main>

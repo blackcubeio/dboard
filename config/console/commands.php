@@ -12,10 +12,10 @@ use Blackcube\Dboard\Commands\AddonActivateCommand;
 use Blackcube\Dboard\Commands\AddonDeactivateCommand;
 use Blackcube\Dboard\Commands\AddonListCommand;
 use Blackcube\Dboard\Commands\AddonUpdateCommand;
-use Blackcube\Dboard\Commands\RefreshAaguidCommand;
+use Blackcube\Dboard\Commands\RefreshDevicesCommand;
 
 return [
-    'dboard:refreshAaguid' => RefreshAaguidCommand::class,
+    'dboard:refreshDevices' => RefreshDevicesCommand::class,
     'dboard:addonList' => AddonListCommand::class,
     'dboard:addonActivate' => AddonActivateCommand::class,
     'dboard:addonUpdate' => AddonUpdateCommand::class,

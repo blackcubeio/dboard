@@ -14,6 +14,7 @@ use Blackcube\Dcore\Data\ActiveQueryPaginator;
 use Blackcube\Dcore\Models\SchemaSchema;
 use Blackcube\Dboard\Handlers\Commons\AbstractIndex;
 use Yiisoft\Router\CurrentRoute;
+use Blackcube\Handler\Output;
 
 /**
  * SchemaSchema index action.
@@ -29,7 +30,7 @@ class Index extends AbstractIndex
     protected function getViewPrefix(): string { return 'SchemasMapping'; }
     protected function getOrderBy(): array { return []; }
 
-    protected function setupAction(): void
+    protected function setup(): ?Output
     {
         $modelClass = $this->getModelClass();
         $this->query = $modelClass::query()
@@ -47,5 +48,7 @@ class Index extends AbstractIndex
         $this->paginator = (new ActiveQueryPaginator($this->query))
             ->withPageSize($this->getPageSize())
             ->withCurrentPage((int) $this->getPageForm()->getPage());
+
+        return null;
     }
 }

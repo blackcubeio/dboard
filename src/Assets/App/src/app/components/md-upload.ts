@@ -1,7 +1,7 @@
 import {customElement, IEventAggregator, ILogger, INode, IPlatform, resolve} from 'aurelia';
 import {IApiService} from '@blackcube/aurelia-api';
-import {Channels, ModalAction, ModalStatus} from '@blackcube/aurelia-kit';
-import type {IModal, IModalStatus} from '@blackcube/aurelia-kit';
+import {Channels, DialogAction, DialogStatus} from '@blackcube/aurelia-kit';
+import type {IDialog, IDialogStatus} from '@blackcube/aurelia-kit';
 
 @customElement('dboard-md-upload')
 export class MdUpload {
@@ -58,13 +58,13 @@ export class MdUpload {
             .then((response) => {
                 if (response.body && typeof response.body === 'object' && response.body.action === 'refreshAndClose') {
                     this.logger.debug('Import success, closing drawer then refreshing');
-                    const sub = this.ea.subscribe(Channels.ModalStatus, (data: IModalStatus) => {
-                        if (data.id === 'drawer' && data.status === ModalStatus.Closed) {
+                    const sub = this.ea.subscribe(Channels.DialogStatus, (data: IDialogStatus) => {
+                        if (data.id === 'drawer' && data.status === DialogStatus.Closed) {
                             sub.dispose();
                             this.p.window.location.reload();
                         }
                     });
-                    this.ea.publish(Channels.Modal, <IModal>{ id: 'drawer', action: ModalAction.Close });
+                    this.ea.publish(Channels.Dialog, <IDialog>{ id: 'drawer', action: DialogAction.Close });
                     return;
                 }
                 this.uploadedView = response.body;

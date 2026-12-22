@@ -207,7 +207,7 @@ $buttonGroup = Bleet::buttonGroup()
                     <?php echo $dndToggleButton->render(); ?>
                 </div>
                 <div class="dboard-surface p-6">
-                    <bleet-ajaxify id="tag-blocs-list">
+                    <blak-ajaxify id="tag-blocs-list">
                     <?php echo $this->render('Commons/_blocs', [
                         'urlGenerator' => $urlGenerator,
                         'model' => $tag,
@@ -222,7 +222,7 @@ $buttonGroup = Bleet::buttonGroup()
                         'blocsListId' => $blocsListId,
                         'routeIdParam' => $routeIdParam,
                     ]); ?>
-                    </bleet-ajaxify>
+                    </blak-ajaxify>
                 </div>
             <?php endif; ?>
 

@@ -87,7 +87,7 @@ $nodeOptions = RouteHelper::create()->getContentOptions(query: Content::query())
             <?php echo Html::form()->close(); ?>
 
             <div class="dboard-surface p-4">
-                <bleet-ajaxify id="contents-list">
+                <blak-ajaxify id="contents-list">
                 <?php
                     $listView = $isFlat === true ? 'Contents/_list_flat' : 'Contents/_list';
                     echo $this->render($listView, [
@@ -101,7 +101,7 @@ $nodeOptions = RouteHelper::create()->getContentOptions(query: Content::query())
                         'items' => $items ?? null,
                     ]);
                 ?>
-                </bleet-ajaxify>
+                </blak-ajaxify>
             </div>
 
             <div class="mt-6">
