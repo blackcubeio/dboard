@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -200,7 +200,7 @@ $llmRefreshUrl = $llmRefreshUrl ?? '';
                     <h4 class="text-sm font-semibold text-secondary-900"><?php echo $translator->translate('Structured data', category: 'dboard-content'); ?></h4>
                     <?php if ($refreshUrl !== null): ?>
                         <?php echo Bleet::submitButton($translator->translate('Refresh', category: 'dboard-common'), $formModel, 'refresh')
-                            ->value(true)
+                            ->value('1')
                             ->icon('arrow-path')
                             ->outline()
                             ->xs()
