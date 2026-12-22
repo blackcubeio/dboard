@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -36,7 +36,7 @@ use Yiisoft\Yii\View\Renderer\WebViewRenderer;
  * Pipeline (blackcube/handler): setup() builds the query and its paginator, process() renders the page (the list
  * alone for an AJAX request), prepareOutputData() lets a subclass complete the view parameters.
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */

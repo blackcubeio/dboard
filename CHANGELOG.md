@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-22
+
 ### Changed
 
 - The passkeys are the ones of `blackcube/webauthn`: `Services\PasskeyCeremonies` and `Models\Passkey` extend its
@@ -16,8 +18,8 @@ All notable changes to this project will be documented in this file.
   keep working. It drops the foreign key from `passkeys.aaguid` to `passkeyDevices`: a passkey whose authenticator model
   is missing from the catalogue was refused at its enrolment.
 - `dboard:refreshDevices` replaces `dboard:refreshAaguid`.
-- The browser side is `@blackcube/aurelia-kit`, `@blackcube/aurelia-api` and the bridges in 1.0, with
-  `@blackcube/aurelia-webauthn`: the `blak-*` names, `dboard-passkey-enrol` and `dboard-passkey-login` instead of
+- The browser side is `@blackcube/aurelia-kit`, `@blackcube/aurelia-api` and the bridges in 2.0, with
+  `@blackcube/aurelia-webauthn` 2.0: the `blak-*` names, `dboard-passkey-enrol` and `dboard-passkey-login` instead of
   `dboard-attach-device` and `dboard-login-device`, `[data-passkey-login="block"]` instead of
   `[data-login-device="block"]`.
 - The dialog responses use `Bleet\Enums\DialogResponseAction`, the name of the enum in `blackcube/bleet` (it was
@@ -29,11 +31,16 @@ All notable changes to this project will be documented in this file.
   `AbstractPageHandler` and `AbstractSessionAjaxHandler` are gone: a page handler extends `AbstractModelHandler`.
 - The drag and drop attributes and `dboard-passkey-enrol` publish the answer of the server with
   `publishToastAndAjaxify()` of `@blackcube/aurelia-kit`.
-
+- Requires `blackcube/bleet`, `blackcube/handler` and `blackcube/webauthn` `^2.0`.
 - Declares the packages its code uses and used to receive through other dependencies: `psr/clock`, `psr/http-message`,
   `psr/http-server-handler`, `psr/http-server-middleware`, `psr/log`, `yiisoft/data-response`, `yiisoft/html`,
   `yiisoft/http`, `yiisoft/validator`.
 - Requires `yiisoft/event-dispatcher`, which the models use through `EventsTrait`; it was only a development dependency.
+
+### Fixed
+
+- The refresh button of the XEO drawer posts `refresh=1`: the drawer stays open and reloads the blocs.
+- The logos are rendered by `Bleet::icon()`, the factory of the custom icons.
 
 ### Removed
 
