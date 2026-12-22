@@ -113,6 +113,8 @@ $llmRefreshUrl = $llmRefreshUrl ?? '';
                             ->hideLabel()
                             ->optionsData($canonicalOptions)
                             ->searchable()
+                            ->searchPlaceholder($translator->translate('Search...', category: 'dboard-common'))
+                            ->emptyText($translator->translate('No results', category: 'dboard-common'))
                             ->secondary()
                             ->render(); ?>
                     </div>
