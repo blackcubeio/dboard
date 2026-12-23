@@ -29,6 +29,7 @@
         "php": "^8.2",
         "blackcube/assets": "^1.0",
         "blackcube/bleet": "^2.0",
+        "blackcube/bridge-form": "^2.0.1",
         "blackcube/bridge-form-model": "^1.0",
         "blackcube/dcore": "^1.0",
         "blackcube/fileprovider": "^1.0",

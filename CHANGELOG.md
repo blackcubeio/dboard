@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-## [2.0.2] - 2026-12-22
+## [2.0.2] - 2026-12-23
 
 ### Fixed
 
@@ -13,6 +13,12 @@ All notable changes to this project will be documented in this file.
   `M100000000011AddPreviewTranslations` adds the date label to the translation tables.
 - The kinds of the elastic schema form and the search field of the searchable selects (placeholder and empty
   text) follow the language of the interface.
+- The options of the list fields of the schemas take their titles translated with the `dboard-content` category, as
+  the labels.
+
+### Changed
+
+- Requires `blackcube/bridge-form` `^2.0.1`.
 
 ## [2.0.1] - 2026-12-22
 
