@@ -24,7 +24,7 @@ use Yiisoft\Validator\Rule\BooleanValue;
 class XeoBlocForm extends BridgeFormModel
 {
     protected ?string $translateCategory = 'dboard-content';
-    protected ?string $translateElasticCategory = 'dboard-content';
+    protected ?string $translateElasticCategory = 'dcore-schemas';
 
     /**
      * @var bool Bloc active status (named xeoBlocActive to avoid elastic collision)

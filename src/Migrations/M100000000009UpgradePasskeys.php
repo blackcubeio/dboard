@@ -32,7 +32,7 @@ use Yiisoft\Db\Schema\Column\ColumnBuilder;
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
-class M100000000010UpgradePasskeys implements RevertibleMigrationInterface
+class M100000000009UpgradePasskeys implements RevertibleMigrationInterface
 {
     public function __construct(
         private readonly RefreshDevicesCommand $refreshDevicesCommand,

@@ -2,25 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
-
-## [2.0.1] - 2026-12-22
+## [2.0.0] - 2026-12-23
 
 ### Changed
 
-- Requires `blackcube/resumable` `^2.0`.
-
-## [2.0.0] - 2026-12-22
-
-### Changed
-
+- The major version follows the Blackcube 2.0.0 packages.
 - The passkeys are the ones of `blackcube/webauthn`: `Services\PasskeyCeremonies` and `Models\Passkey` extend its
   abstract classes, its challenges are single-use and kept in the cache of the application (the session when it has none), the
   login signature is checked against the challenge the server issued. The routes are
   `POST <prefix>/account/{id}/passkeys/challenge`, `POST <prefix>/auth/passkeys/challenge` and
   `POST <prefix>/auth/passkeys/token`; `POST <prefix>/auth/challenges` is gone. The relying party is configured in the
   `blackcube/webauthn` params; the `webauthn` block of the dboard params is gone.
-- `M100000000010UpgradePasskeys` brings the passkey tables to the columns of `blackcube/webauthn`: the enrolled passkeys
+- `M100000000009UpgradePasskeys` brings the passkey tables to the columns of `blackcube/webauthn`: the enrolled passkeys
   keep working. It drops the foreign key from `passkeys.aaguid` to `passkeyDevices`: a passkey whose authenticator model
   is missing from the catalogue was refused at its enrolment.
 - `dboard:refreshDevices` replaces `dboard:refreshAaguid`.
@@ -37,7 +30,17 @@ All notable changes to this project will be documented in this file.
   `AbstractPageHandler` and `AbstractSessionAjaxHandler` are gone: a page handler extends `AbstractModelHandler`.
 - The drag and drop attributes and `dboard-passkey-enrol` publish the answer of the server with
   `publishToastAndAjaxify()` of `@blackcube/aurelia-kit`.
-- Requires `blackcube/bleet`, `blackcube/handler` and `blackcube/webauthn` `^2.0`.
+- The translation tables are created by `blackcube/dcore` (`M000000000026CreateTranslations`): `CreateTranslations` is
+  gone from dboard and the next migrations moved down by one (`M100000000005CreateOauthClients` …
+  `M100000000008AddAddonTranslations`); `M100000000007AddMissingTranslations` seeds the dboard categories of a new
+  base. An existing base runs `./yii upgrade` before `./yii migrate:up`: `Upgrades\RenumberMigrations` rewrites its
+  history.
+- The labels, hints and option titles of the schema fields are translated with the `dcore-schemas` category of
+  `blackcube/dcore`; the copy of these translations dboard held (`dboard-builtin`, merged into `dboard-content`) is
+  gone.
+- Requires `blackcube/active-record`, `blackcube/assets`, `blackcube/bleet`, `blackcube/bridge-form`,
+  `blackcube/bridge-form-model`, `blackcube/dcore`, `blackcube/fileprovider`, `blackcube/handler`, `blackcube/html`,
+  `blackcube/injector`, `blackcube/oauth2`, `blackcube/resumable` and `blackcube/webauthn` `^2.0`.
 - Declares the packages its code uses and used to receive through other dependencies: `psr/clock`, `psr/http-message`,
   `psr/http-server-handler`, `psr/http-server-middleware`, `psr/log`, `yiisoft/data-response`, `yiisoft/html`,
   `yiisoft/http`, `yiisoft/validator`.
@@ -47,6 +50,13 @@ All notable changes to this project will be documented in this file.
 
 - The refresh button of the XEO drawer posts `refresh=1`: the drawer stays open and reloads the blocs.
 - The logos are rendered by `Bleet::icon()`, the factory of the custom icons.
+- The preview panel opens over the whole foot of the sidebar instead of overflowing past its left edge.
+- The preview date label and the label of the preview buttons follow the language of the interface;
+  `M100000000010AddPreviewTranslations` adds the date label and the prompts of the content and tag filters, which had
+  no translation, to the translation tables.
+- The kinds of the elastic schema form and the search field of the searchable selects (placeholder and empty
+  text) follow the language of the interface.
+- The options of the list fields of the schemas take their titles translated, as the labels.
 
 ### Removed
 

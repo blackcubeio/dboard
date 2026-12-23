@@ -231,7 +231,7 @@ $menuItemClasses = [
     <?php echo Html::closeTag('nav'); ?>
 
     <div class="shrink-0 border-t border-white/5 p-3">
-        <div class="flex items-center justify-end gap-1">
+        <div class="relative flex items-center justify-end gap-1">
             <?php echo $preview; ?>
             <?php echo Html::openTag('button', [
                 'type' => 'button',

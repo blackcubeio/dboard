@@ -5,7 +5,7 @@ A Composer package plugs into the panel through the static interfaces of `src/In
 | Kind | Declared in | State |
 |---|---|---|
 | Add-on | `'blackcube/dcore' => ['addons' => [id => class]]`, class implements `Blackcube\Dcore\Addons\AddonInterface` | registry and migrations in dcore (`AddonService`); brings its interfaces only while active |
-| Module | `'blackcube/dboard' => ['modules' => [class]]` (`config/common/params.php:27-30`) | always on, no migration, absent from the Addons screen |
+| Module | `'blackcube/dboard' => ['modules' => [class]]` (`config/common/params.php:30-33`) | always on, no migration, absent from the Addons screen |
 
 Both declare themselves in the `params` of their own package. `Modules::getClasses()` = declared modules, then active add-ons, each class once (`:50-53`); read on each call.
 

@@ -107,8 +107,11 @@ class ElasticFieldRenderer
             'regularRoutes' => $routeHelper->getRegularRoutes(),
         };
 
+        $translator = self::getInstance()->translator;
         $field = Bleet::select($model, $attribute)
             ->searchable()
+            ->searchPlaceholder($translator->translate('Search...', category: 'dboard-common'))
+            ->emptyText($translator->translate('No results', category: 'dboard-common'))
             ->optionsData($options)
             ->prompt('--')
             ->secondary();

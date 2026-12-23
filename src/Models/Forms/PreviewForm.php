@@ -19,6 +19,8 @@ namespace Blackcube\Dboard\Models\Forms;
  */
 class PreviewForm extends BridgeFormModel
 {
+    protected ?string $translateCategory = 'dboard-common';
+
     protected ?string $simulateDate = null;
 
     public function setSimulateDate(?string $simulateDate): void

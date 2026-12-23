@@ -1,6 +1,8 @@
 <?php
 
-$dboardContent = [
+return [
+    '-- All contents --' => '-- Alle Inhalte --',
+    '-- All tags --' => '-- Alle Tags --',
     '-- Choose an author --' => '-- Autor auswählen --',
     'Active' => 'Aktiv',
     'Additional Sitemap — {host}' => 'Zusätzliche Sitemap — {host}',
@@ -119,7 +121,3 @@ $dboardContent = [
     'enabled' => 'aktiviert',
     'robots.txt — {host}' => 'robots.txt — {host}',
 ];
-
-$builtin = require __DIR__.'/dboard-builtin.php';
-
-return array_merge($dboardContent, $builtin);

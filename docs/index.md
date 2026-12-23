@@ -95,7 +95,7 @@ Specialized abstract handlers:
 | Class | Purpose |
 |---|---|
 | `Widgets` | Static factory — `Sidebar` and `Preview` via `Injector::get()` with lazy loading, `Elastic` instantiated directly, `pagination()` the Bleet pager with the dboard texts |
-| `Dboard` | Package-level facade — `getI18nSources()` returns DI definitions for all dboard i18n categories (`dboard-common`, `dboard-content`, `dboard-modules`, `dboard-onboarding`, `dboard-builtin`) |
+| `Dboard` | Package-level facade — `getI18nSources()` returns DI definitions for all dboard i18n categories (`dboard-common`, `dboard-content`, `dboard-modules`, `dboard-onboarding`) |
 
 Usage in consumer app DI config:
 

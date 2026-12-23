@@ -23,7 +23,7 @@ use Yiisoft\Html\Html;
     'dboard-preview' => '',
     'data-preview-active' => $active === true ? '1' : '0',
     'data-preview-url' => $toggleUrl,
-    'class' => 'relative flex items-center',
+    'class' => 'flex items-center',
 ]); ?>
 
     <?php
@@ -41,12 +41,13 @@ use Yiisoft\Html\Html;
         'focus-visible:outline-2',
         'focus-visible:outline-accent-400',
     ];
+    $previewLabel = $translator?->translate('Preview', category: 'dboard-common') ?? 'Preview';
     ?>
     <?php echo Bleet::button()
             ->icon('eye')
             ->outline()
             ->attribute('data-preview', 'toggle')
-            ->attribute('aria-label', 'Preview')
+            ->attribute('aria-label', $previewLabel)
             ->buttonClass(...$toggleClasses, ...[
                 'text-accent-300',
                 $active === true ? null : 'hidden',
@@ -55,7 +56,7 @@ use Yiisoft\Html\Html;
             ->icon('eye-slash')
             ->outline()
             ->attribute('data-preview', 'toggle')
-            ->attribute('aria-label', 'Preview')
+            ->attribute('aria-label', $previewLabel)
             ->buttonClass(...$toggleClasses, ...[
                 'text-secondary-400',
                 $active === true ? 'hidden' : null,
@@ -63,7 +64,7 @@ use Yiisoft\Html\Html;
 
     <?php echo Html::openTag('div', [
         'data-preview' => 'panel',
-        'class' => 'hidden absolute right-0 bottom-full mb-2 z-10 w-64 origin-bottom bg-white rounded-lg shadow-xl ring-1 ring-secondary-900/5 p-3 opacity-0 scale-95 transition-all duration-300 dark:bg-primary-900 dark:ring-white/10',
+        'class' => 'hidden absolute inset-x-0 bottom-full mb-2 z-10 origin-bottom bg-white rounded-lg shadow-xl ring-1 ring-secondary-900/5 p-3 opacity-0 scale-95 transition-all duration-300 dark:bg-primary-900 dark:ring-white/10',
     ]); ?>
         <?php echo Html::openTag('div', [
             'class' => 'flex items-end gap-2',

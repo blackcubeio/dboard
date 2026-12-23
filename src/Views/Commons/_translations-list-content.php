@@ -85,6 +85,8 @@ endforeach;
                     ->optionsData($orphanOptions)
                     ->prompt($translator->translate('-- Select --', category: 'dboard-common'))
                     ->searchable()
+                    ->searchPlaceholder($translator->translate('Search...', category: 'dboard-common'))
+                    ->emptyText($translator->translate('No results', category: 'dboard-common'))
                     ->secondary()
                     ->addContainerClass('flex-1')
                     ->render(); ?>

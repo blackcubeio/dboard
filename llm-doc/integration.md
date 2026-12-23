@@ -9,7 +9,7 @@
 
 | Group | File | Content |
 |---|---|---|
-| `params` | `config/common/params.php` | `blackcube/dboard`: `debug` true, `routePrefix` `/dboard`, `rbacClasses` `[Rbac::class]`, `modules` `[]`, `oauth2` (`issuer` `dboard`, `algorithm` `RS256`, `rsPublicKey`, `rsPrivateKey`, `hsKey`, `temporaryPath`), `adminTemplatesAlias` null; `blackcube/dcore`: `upgrades` `[Upgrades\RenameMigrations::class]` (`:14-41`) |
+| `params` | `config/common/params.php` | `blackcube/dboard`: `debug` true, `routePrefix` `/dboard`, `rbacClasses` `[Rbac::class]`, `modules` `[]`, `oauth2` (`issuer` `dboard`, `algorithm` `RS256`, `rsPublicKey`, `rsPrivateKey`, `hsKey`, `temporaryPath`), `adminTemplatesAlias` null; `blackcube/dcore`: `upgrades` `[Upgrades\RenameMigrations::class, Upgrades\RenumberMigrations::class]` (`:15-44`) |
 | `params-web` | `config/web/params.php` | empty (`:11`) |
 | `di` | `config/common/di/dboard.php` | `DboardConfig` (debug, templates alias, prefix, RBAC classes), `Modules` (RBAC classes, declared modules); `ScopeProvider` and `Populations` are autowired on `Modules` (`:19-36`) |
 | `di` | `config/common/di/oauth2.php` | `CypherKey` from the `oauth2` params (the `WebauthnConfig` of the passkeys comes from the config plugin of `blackcube/webauthn` and its params) |
@@ -22,9 +22,9 @@
 ## Left to the application
 
 ```php
-// RBAC: direct permissions + per-request cache
-ManagerInterface::class => static fn (ItemsStorageInterface $items, AssignmentsStorageInterface $assignments): ManagerInterface
-    => new CachedRbacManager(new Manager(itemsStorage: $items, assignmentsStorage: $assignments, enableDirectPermissions: true)),
+// RBAC: direct permissions + per-request cache (starter config/common/di/rbac.php)
+Manager::class => ['class' => Manager::class, '__construct()' => ['enableDirectPermissions' => true]],
+ManagerInterface::class => static fn (Manager $manager): ManagerInterface => new CachedRbacManager($manager),
 
 // Translations from the database
 MessageFormatterInterface::class => IntlMessageFormatter::class,
@@ -38,7 +38,7 @@ MessageFormatterInterface::class => IntlMessageFormatter::class,
 
 ## Migrations (`src/Migrations/`)
 
-`administrators`, `passkeyDevices` + `passkeys`, `yii_rbac_item` + `yii_rbac_item_child` + `yii_rbac_assignment`, `refreshTokens`, `yii_source_message` + `yii_message` seeded from `src/i18n/en/<category>.php` (sources) and the other locales (`M100000000005CreateTranslations.php:47-104`), `oauthClients`, `authorizationCodes`. The onboarding wizard (`<prefix>/onboarding/step1..3`, `finish`) creates the first administrator and initializes RBAC. The classes are named `M1` + 11 digits (type digit 1): a base migrated under the former `M0…` names runs `./yii upgrade` before `./yii migrate/up`, `Upgrades\RenameMigrations` (declared under `blackcube/dcore.upgrades`, `config/common/params.php:15-20`) rewrites the history. The migrations of an add-on are not listed in `sourceNamespaces`: its activation plays them (`addons.md`).
+`administrators`, `passkeyDevices` + `passkeys`, `yii_rbac_item` + `yii_rbac_item_child` + `yii_rbac_assignment`, `refreshTokens`, `oauthClients`, `authorizationCodes`. The translation tables `yii_source_message` + `yii_message` are created by `blackcube/dcore` (`M000000000026CreateTranslations`, its migrations run first); dboard seeds its categories in them from `src/i18n/en/<category>.php` (sources) and the other locales, only the keys the base lacks (`M100000000007AddMissingTranslations.php:49-104`; `008` and `010` run it again for the keys added later). The onboarding wizard (`<prefix>/onboarding/step1..3`, `finish`) creates the first administrator and initializes RBAC. The classes are named `M1` + 11 digits (type digit 1): a base migrated under former names runs `./yii upgrade` before `./yii migrate:up`: `Upgrades\RenameMigrations` rewrites the `M0…` names, `Upgrades\RenumberMigrations` the `M1` names of 1.1 (the creation of the translation tables went to dcore, the next migrations moved down by one); both declared under `blackcube/dcore.upgrades` (`config/common/params.php:16-23`). The migrations of an add-on are not listed in `sourceNamespaces`: its activation plays them (`addons.md`).
 
 ## Assets
 
@@ -46,7 +46,7 @@ MessageFormatterInterface::class => IntlMessageFormatter::class,
 
 ## Translations
 
-Five categories (`dboard-common`, `dboard-content`, `dboard-modules`, `dboard-onboarding`, `dboard-builtin`) served by `yiisoft/translator-message-db` through `Dboard::getI18nSources()` (`src/Dboard.php:26-50`); the PHP files under `src/i18n/<locale>/` (de, en, es, fr, it, pt) are the seed, not the runtime source. Form labels go through `Models\Forms\BridgeFormModel::$translateCategory`.
+Four categories (`dboard-common`, `dboard-content`, `dboard-modules`, `dboard-onboarding`) served by `yiisoft/translator-message-db` through `Dboard::getI18nSources()` (`src/Dboard.php:26-49`); the PHP files under `src/i18n/<locale>/` (de, en, es, fr, it, pt) are the seed, not the runtime source. Form labels go through `Models\Forms\BridgeFormModel::$translateCategory`; the labels, hints and option titles of the schema fields through `$translateElasticCategory` and `Widgets\Elastic::extractItems()`, with the `dcore-schemas` category of dcore.
 
 ## Tests
 

@@ -6,7 +6,21 @@ composer require blackcube/dboard
 
 ## Requirements
 
-- PHP 8.2+
+- PHP ^8.2
+- Blackcube packages, `^2.0`: `blackcube/active-record`, `blackcube/assets`, `blackcube/bleet`, `blackcube/bridge-form`,
+  `blackcube/bridge-form-model`, `blackcube/dcore`, `blackcube/fileprovider`, `blackcube/handler`, `blackcube/html`,
+  `blackcube/injector`, `blackcube/oauth2`, `blackcube/resumable`, `blackcube/webauthn`
+- Yii3: `yiisoft/active-record` ^1.1, `yiisoft/aliases` ^3.1, `yiisoft/cookies` ^1.2, `yiisoft/data-response` ^2.2,
+  `yiisoft/db` ^2.1, `yiisoft/db-migration` ^2.2, `yiisoft/db-mysql` ^2.0, `yiisoft/event-dispatcher` ^1.1,
+  `yiisoft/html` ^4.3, `yiisoft/http` ^1.4, `yiisoft/rbac` ^2.1, `yiisoft/router` ^4.0,
+  `yiisoft/router-fastroute` ^4.0, `yiisoft/session` ^3.0, `yiisoft/strings` ^2.8, `yiisoft/translator` ^3.2,
+  `yiisoft/translator-message-db` ^1.1, `yiisoft/validator` ^2.6, `yiisoft/yii-console` ^2.4,
+  `yiisoft/yii-view-renderer` ^7.4
+- PSR: `psr/clock` ^1.0, `psr/http-message` ^2.0, `psr/http-server-handler` ^1.0, `psr/http-server-middleware` ^1.0,
+  `psr/log` ^3.0
+- `vlucas/phpdotenv` ^5.8
+
+Composer installs them with the package.
 
 Optional:
 
@@ -74,7 +88,12 @@ The application registers the migration namespace in its own params:
 ],
 ```
 
-11 tables are created:
+The translation tables `yii_source_message` and `yii_message` are created by `blackcube/dcore`, whose migrations run
+first; dboard seeds its categories in them (`dboard-common`, `dboard-content`, `dboard-modules`,
+`dboard-onboarding`). The labels, hints and option titles of the built-in schemas are the `dcore-schemas` category of
+dcore.
+
+9 tables are created:
 
 | Table | Purpose |
 |---|---|
@@ -85,20 +104,18 @@ The application registers the migration namespace in its own params:
 | `yii_rbac_item_child` | RBAC hierarchy |
 | `yii_rbac_assignment` | RBAC user assignments |
 | `refreshTokens` | OAuth2 refresh tokens |
-| `yii_source_message` | i18n source messages |
-| `yii_message` | i18n translations |
 | `oauthClients` | OAuth2 public clients registered on an add-on population |
 | `authorizationCodes` | OAuth2 authorization codes of an add-on population, with their PKCE challenge |
 
 ```bash
-./yii migrate/up
+./yii migrate:up
 ```
 
 A base migrated under the former migration names gets its history rewritten first (see [addons.md](addons.md#upgrading-an-existing-base)):
 
 ```bash
 ./yii upgrade
-./yii migrate/up
+./yii migrate:up
 ```
 
 ## Console commands
@@ -122,20 +139,28 @@ Two methods:
 
 ## RBAC
 
-To enable direct permission assignment (not just roles):
+To enable direct permission assignment (not just roles), the application defines the yiisoft `Manager` with `enableDirectPermissions` and wraps it in `CachedRbacManager` (see [performance.md](performance.md)), as the Blackcube starter does:
 
 ```php
+// config/common/di/rbac.php
+use Blackcube\Dboard\Services\CachedRbacManager;
+use Yiisoft\Rbac\AssignmentsStorageInterface;
+use Yiisoft\Rbac\Db\AssignmentsStorage;
+use Yiisoft\Rbac\Db\ItemsStorage;
+use Yiisoft\Rbac\ItemsStorageInterface;
 use Yiisoft\Rbac\Manager;
+use Yiisoft\Rbac\ManagerInterface;
 
 return [
-    ManagerInterface::class => static fn (
-        ItemsStorageInterface $itemsStorage,
-        AssignmentsStorageInterface $assignmentsStorage,
-    ) => new Manager(
-        itemsStorage: $itemsStorage,
-        assignmentsStorage: $assignmentsStorage,
-        enableDirectPermissions: true,
-    ),
+    ItemsStorageInterface::class => ItemsStorage::class,
+    AssignmentsStorageInterface::class => AssignmentsStorage::class,
+    Manager::class => [
+        'class' => Manager::class,
+        '__construct()' => [
+            'enableDirectPermissions' => true,
+        ],
+    ],
+    ManagerInterface::class => static fn (Manager $manager): ManagerInterface => new CachedRbacManager($manager),
 ];
 ```
 

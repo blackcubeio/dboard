@@ -15,7 +15,7 @@ use Yiisoft\Db\Migration\RevertibleMigrationInterface;
 use Yiisoft\Db\Schema\Column\ColumnBuilder;
 
 /**
- * Creates the passkey devices and passkeys tables; M100000000010UpgradePasskeys brings them to blackcube/webauthn
+ * Creates the passkey devices and passkeys tables; M100000000009UpgradePasskeys brings them to blackcube/webauthn
  * and fills the devices.
  *
  * @copyright 2010-2027 Blackcube - Philippe Gaultier
