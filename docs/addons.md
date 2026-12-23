@@ -217,5 +217,5 @@ gets its history rewritten by the upgrades the package declares, `Blackcube\Dboa
 ```bash
 composer update
 ./yii upgrade
-./yii migrate/up
+./yii migrate:up
 ```

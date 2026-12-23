@@ -9,7 +9,7 @@ Administration panel for Blackcube CMS. Purpose-built for dcore entities — CRU
 
 ```bash
 composer require blackcube/dboard
-./yii migrate/up
+./yii migrate:up
 ```
 
 DBoard depends on dcore. It is not a standalone package — it is the admin layer of the Blackcube stack.

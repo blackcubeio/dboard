@@ -7,9 +7,9 @@ composer require blackcube/dboard
 ## Requirements
 
 - PHP ^8.2
-- Blackcube packages, `^2.0`: `blackcube/assets`, `blackcube/bleet`, `blackcube/bridge-form`,
-  `blackcube/bridge-form-model`, `blackcube/dcore`, `blackcube/fileprovider`, `blackcube/handler`,
-  `blackcube/oauth2`, `blackcube/resumable`, `blackcube/webauthn`
+- Blackcube packages, `^2.0`: `blackcube/active-record`, `blackcube/assets`, `blackcube/bleet`, `blackcube/bridge-form`,
+  `blackcube/bridge-form-model`, `blackcube/dcore`, `blackcube/fileprovider`, `blackcube/handler`, `blackcube/html`,
+  `blackcube/injector`, `blackcube/oauth2`, `blackcube/resumable`, `blackcube/webauthn`
 - Yii3: `yiisoft/active-record` ^1.1, `yiisoft/aliases` ^3.1, `yiisoft/cookies` ^1.2, `yiisoft/data-response` ^2.2,
   `yiisoft/db` ^2.1, `yiisoft/db-migration` ^2.2, `yiisoft/db-mysql` ^2.0, `yiisoft/event-dispatcher` ^1.1,
   `yiisoft/html` ^4.3, `yiisoft/http` ^1.4, `yiisoft/rbac` ^2.1, `yiisoft/router` ^4.0,
@@ -108,14 +108,14 @@ dcore.
 | `authorizationCodes` | OAuth2 authorization codes of an add-on population, with their PKCE challenge |
 
 ```bash
-./yii migrate/up
+./yii migrate:up
 ```
 
 A base migrated under the former migration names gets its history rewritten first (see [addons.md](addons.md#upgrading-an-existing-base)):
 
 ```bash
 ./yii upgrade
-./yii migrate/up
+./yii migrate:up
 ```
 
 ## Console commands
