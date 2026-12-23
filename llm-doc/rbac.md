@@ -23,8 +23,8 @@ Reads the `PERMISSION_*` and `ROLE_*` constants of every class given by `Modules
 
 ## Assignment
 
-`Administrators\Permissions` (`PermissionForm`, route `dboard.administrators.permissions`, `config/routes.php:353-361`) edits the roles and direct permissions of an administrator through `Rbac::rebuildAssignments()`. Direct permissions need the yiisoft `Manager` built with `enableDirectPermissions: true` in the application DI (`docs/installation.md:127-140`).
+`Administrators\Permissions` (`PermissionForm`, route `dboard.administrators.permissions`, `config/routes.php:353-361`) edits the roles and direct permissions of an administrator through `Rbac::rebuildAssignments()`. Direct permissions need the yiisoft `Manager` built with `enableDirectPermissions: true` in the application DI (`docs/installation.md:140-167`).
 
 ## `CachedRbacManager` (`src/Services/CachedRbacManager.php`)
 
-`ManagerInterface` decorator: `userHasPermission()` loads `getPermissionsByUserId()` once per user and answers from that array; guest checks (`null` user) and parameterised checks are delegated untouched (`:51-66`); the mutating calls (`assign`, `revoke`, `addChild`, …) delegate and reset the cache. Wired by the application: `ManagerInterface::class => static fn (Manager $manager) => new CachedRbacManager($manager)` (`docs/performance.md:75-82`). `Sidebar`, `ViewInjection::userCan()` and the middleware all go through it.
+`ManagerInterface` decorator: `userHasPermission()` loads `getPermissionsByUserId()` once per user and answers from that array; guest checks (`null` user) and parameterised checks are delegated untouched (`:51-66`); the mutating calls (`assign`, `revoke`, `addChild`, …) delegate and reset the cache. Wired by the application around the `Manager` defined with `'__construct()' => ['enableDirectPermissions' => true]`: `ManagerInterface::class => static fn (Manager $manager): ManagerInterface => new CachedRbacManager($manager)` (starter `config/common/di/rbac.php`, `docs/performance.md`). `Sidebar`, `ViewInjection::userCan()` and the middleware all go through it.

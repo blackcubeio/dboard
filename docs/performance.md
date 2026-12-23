@@ -70,15 +70,30 @@ memory.
 
 ### Prerequisite
 
-Wire the decorator in the consumer app DI, wrapping the configured manager:
+Wire the decorator in the consumer app DI, around the `Manager` defined with direct
+permissions (see [installation.md](installation.md#rbac)):
 
 ```php
+// config/common/di/rbac.php
 use Blackcube\Dboard\Services\CachedRbacManager;
+use Yiisoft\Rbac\AssignmentsStorageInterface;
+use Yiisoft\Rbac\Db\AssignmentsStorage;
+use Yiisoft\Rbac\Db\ItemsStorage;
+use Yiisoft\Rbac\ItemsStorageInterface;
 use Yiisoft\Rbac\Manager;
 use Yiisoft\Rbac\ManagerInterface;
 
-ManagerInterface::class => static fn (Manager $manager): ManagerInterface
-    => new CachedRbacManager($manager),
+return [
+    ItemsStorageInterface::class => ItemsStorage::class,
+    AssignmentsStorageInterface::class => AssignmentsStorage::class,
+    Manager::class => [
+        'class' => Manager::class,
+        '__construct()' => [
+            'enableDirectPermissions' => true,
+        ],
+    ],
+    ManagerInterface::class => static fn (Manager $manager): ManagerInterface => new CachedRbacManager($manager),
+];
 ```
 
 It is transparent: `Sidebar`, `ViewInjection` and `JwtAuthMiddleware` benefit

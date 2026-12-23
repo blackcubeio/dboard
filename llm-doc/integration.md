@@ -9,7 +9,7 @@
 
 | Group | File | Content |
 |---|---|---|
-| `params` | `config/common/params.php` | `blackcube/dboard`: `debug` true, `routePrefix` `/dboard`, `rbacClasses` `[Rbac::class]`, `modules` `[]`, `oauth2` (`issuer` `dboard`, `algorithm` `RS256`, `rsPublicKey`, `rsPrivateKey`, `hsKey`, `temporaryPath`), `adminTemplatesAlias` null; `blackcube/dcore`: `upgrades` `[Upgrades\RenameMigrations::class]` (`:14-41`) |
+| `params` | `config/common/params.php` | `blackcube/dboard`: `debug` true, `routePrefix` `/dboard`, `rbacClasses` `[Rbac::class]`, `modules` `[]`, `oauth2` (`issuer` `dboard`, `algorithm` `RS256`, `rsPublicKey`, `rsPrivateKey`, `hsKey`, `temporaryPath`), `adminTemplatesAlias` null; `blackcube/dcore`: `upgrades` `[Upgrades\RenameMigrations::class, Upgrades\RenumberMigrations::class]` (`:15-44`) |
 | `params-web` | `config/web/params.php` | empty (`:11`) |
 | `di` | `config/common/di/dboard.php` | `DboardConfig` (debug, templates alias, prefix, RBAC classes), `Modules` (RBAC classes, declared modules); `ScopeProvider` and `Populations` are autowired on `Modules` (`:19-36`) |
 | `di` | `config/common/di/oauth2.php` | `CypherKey` from the `oauth2` params (the `WebauthnConfig` of the passkeys comes from the config plugin of `blackcube/webauthn` and its params) |
@@ -22,9 +22,9 @@
 ## Left to the application
 
 ```php
-// RBAC: direct permissions + per-request cache
-ManagerInterface::class => static fn (ItemsStorageInterface $items, AssignmentsStorageInterface $assignments): ManagerInterface
-    => new CachedRbacManager(new Manager(itemsStorage: $items, assignmentsStorage: $assignments, enableDirectPermissions: true)),
+// RBAC: direct permissions + per-request cache (starter config/common/di/rbac.php)
+Manager::class => ['class' => Manager::class, '__construct()' => ['enableDirectPermissions' => true]],
+ManagerInterface::class => static fn (Manager $manager): ManagerInterface => new CachedRbacManager($manager),
 
 // Translations from the database
 MessageFormatterInterface::class => IntlMessageFormatter::class,

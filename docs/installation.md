@@ -6,7 +6,21 @@ composer require blackcube/dboard
 
 ## Requirements
 
-- PHP 8.2+
+- PHP ^8.2
+- Blackcube packages, `^2.0`: `blackcube/assets`, `blackcube/bleet`, `blackcube/bridge-form`,
+  `blackcube/bridge-form-model`, `blackcube/dcore`, `blackcube/fileprovider`, `blackcube/handler`,
+  `blackcube/oauth2`, `blackcube/resumable`, `blackcube/webauthn`
+- Yii3: `yiisoft/active-record` ^1.1, `yiisoft/aliases` ^3.1, `yiisoft/cookies` ^1.2, `yiisoft/data-response` ^2.2,
+  `yiisoft/db` ^2.1, `yiisoft/db-migration` ^2.2, `yiisoft/db-mysql` ^2.0, `yiisoft/event-dispatcher` ^1.1,
+  `yiisoft/html` ^4.3, `yiisoft/http` ^1.4, `yiisoft/rbac` ^2.1, `yiisoft/router` ^4.0,
+  `yiisoft/router-fastroute` ^4.0, `yiisoft/session` ^3.0, `yiisoft/strings` ^2.8, `yiisoft/translator` ^3.2,
+  `yiisoft/translator-message-db` ^1.1, `yiisoft/validator` ^2.6, `yiisoft/yii-console` ^2.4,
+  `yiisoft/yii-view-renderer` ^7.4
+- PSR: `psr/clock` ^1.0, `psr/http-message` ^2.0, `psr/http-server-handler` ^1.0, `psr/http-server-middleware` ^1.0,
+  `psr/log` ^3.0
+- `vlucas/phpdotenv` ^5.8
+
+Composer installs them with the package.
 
 Optional:
 
@@ -125,20 +139,28 @@ Two methods:
 
 ## RBAC
 
-To enable direct permission assignment (not just roles):
+To enable direct permission assignment (not just roles), the application defines the yiisoft `Manager` with `enableDirectPermissions` and wraps it in `CachedRbacManager` (see [performance.md](performance.md)), as the Blackcube starter does:
 
 ```php
+// config/common/di/rbac.php
+use Blackcube\Dboard\Services\CachedRbacManager;
+use Yiisoft\Rbac\AssignmentsStorageInterface;
+use Yiisoft\Rbac\Db\AssignmentsStorage;
+use Yiisoft\Rbac\Db\ItemsStorage;
+use Yiisoft\Rbac\ItemsStorageInterface;
 use Yiisoft\Rbac\Manager;
+use Yiisoft\Rbac\ManagerInterface;
 
 return [
-    ManagerInterface::class => static fn (
-        ItemsStorageInterface $itemsStorage,
-        AssignmentsStorageInterface $assignmentsStorage,
-    ) => new Manager(
-        itemsStorage: $itemsStorage,
-        assignmentsStorage: $assignmentsStorage,
-        enableDirectPermissions: true,
-    ),
+    ItemsStorageInterface::class => ItemsStorage::class,
+    AssignmentsStorageInterface::class => AssignmentsStorage::class,
+    Manager::class => [
+        'class' => Manager::class,
+        '__construct()' => [
+            'enableDirectPermissions' => true,
+        ],
+    ],
+    ManagerInterface::class => static fn (Manager $manager): ManagerInterface => new CachedRbacManager($manager),
 ];
 ```
 
