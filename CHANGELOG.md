@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [2.0.0] - 2026-12-23
 
 ### Changed
 
@@ -33,14 +33,14 @@ All notable changes to this project will be documented in this file.
 - The translation tables are created by `blackcube/dcore` (`M000000000026CreateTranslations`): `CreateTranslations` is
   gone from dboard and the next migrations moved down by one (`M100000000005CreateOauthClients` …
   `M100000000008AddAddonTranslations`); `M100000000007AddMissingTranslations` seeds the dboard categories of a new
-  base. An existing base runs `./yii upgrade` before `./yii migrate/up`: `Upgrades\RenumberMigrations` rewrites its
+  base. An existing base runs `./yii upgrade` before `./yii migrate:up`: `Upgrades\RenumberMigrations` rewrites its
   history.
 - The labels, hints and option titles of the schema fields are translated with the `dcore-schemas` category of
   `blackcube/dcore`; the copy of these translations dboard held (`dboard-builtin`, merged into `dboard-content`) is
   gone.
-- Requires `blackcube/assets`, `blackcube/bleet`, `blackcube/bridge-form`, `blackcube/bridge-form-model`,
-  `blackcube/dcore`, `blackcube/fileprovider`, `blackcube/handler`, `blackcube/oauth2`, `blackcube/resumable` and
-  `blackcube/webauthn` `^2.0`.
+- Requires `blackcube/active-record`, `blackcube/assets`, `blackcube/bleet`, `blackcube/bridge-form`,
+  `blackcube/bridge-form-model`, `blackcube/dcore`, `blackcube/fileprovider`, `blackcube/handler`, `blackcube/html`,
+  `blackcube/injector`, `blackcube/oauth2`, `blackcube/resumable` and `blackcube/webauthn` `^2.0`.
 - Declares the packages its code uses and used to receive through other dependencies: `psr/clock`, `psr/http-message`,
   `psr/http-server-handler`, `psr/http-server-middleware`, `psr/log`, `yiisoft/data-response`, `yiisoft/html`,
   `yiisoft/http`, `yiisoft/validator`.
