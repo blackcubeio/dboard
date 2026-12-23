@@ -74,7 +74,12 @@ The application registers the migration namespace in its own params:
 ],
 ```
 
-11 tables are created:
+The translation tables `yii_source_message` and `yii_message` are created by `blackcube/dcore`, whose migrations run
+first; dboard seeds its categories in them (`dboard-common`, `dboard-content`, `dboard-modules`,
+`dboard-onboarding`). The labels, hints and option titles of the built-in schemas are the `dcore-schemas` category of
+dcore.
+
+9 tables are created:
 
 | Table | Purpose |
 |---|---|
@@ -85,8 +90,6 @@ The application registers the migration namespace in its own params:
 | `yii_rbac_item_child` | RBAC hierarchy |
 | `yii_rbac_assignment` | RBAC user assignments |
 | `refreshTokens` | OAuth2 refresh tokens |
-| `yii_source_message` | i18n source messages |
-| `yii_message` | i18n translations |
 | `oauthClients` | OAuth2 public clients registered on an add-on population |
 | `authorizationCodes` | OAuth2 authorization codes of an add-on population, with their PKCE challenge |
 

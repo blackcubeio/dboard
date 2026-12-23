@@ -28,7 +28,7 @@ use Yiisoft\Validator\Rule\Integer;
 class BlocForm extends BridgeFormModel
 {
     protected ?string $translateCategory = 'dboard-common';
-    protected ?string $translateElasticCategory = 'dboard-content';
+    protected ?string $translateElasticCategory = 'dcore-schemas';
 
     /**
      * @var int|null Bloc ID

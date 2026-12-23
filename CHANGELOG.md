@@ -10,15 +10,23 @@ All notable changes to this project will be documented in this file.
 
 - The preview panel opens over the whole foot of the sidebar instead of overflowing past its left edge.
 - The preview date label and the label of the preview buttons follow the language of the interface;
-  `M100000000011AddPreviewTranslations` adds the date label to the translation tables.
+  `M100000000010AddPreviewTranslations` adds the date label and the prompts of the content and tag filters, which had
+  no translation, to the translation tables.
 - The kinds of the elastic schema form and the search field of the searchable selects (placeholder and empty
   text) follow the language of the interface.
-- The options of the list fields of the schemas take their titles translated with the `dboard-content` category, as
-  the labels.
+- The options of the list fields of the schemas take their titles translated, as the labels.
 
 ### Changed
 
-- Requires `blackcube/bridge-form` `^2.0.1`.
+- The labels, hints and option titles of the schema fields are translated with the `dcore-schemas` category of
+  `blackcube/dcore`; the copy of these translations dboard held (`dboard-builtin`, merged into `dboard-content`) is
+  gone.
+- The translation tables are created by `blackcube/dcore` (`M000000000026CreateTranslations`): `CreateTranslations` is
+  gone from dboard and the next migrations moved down by one (`M100000000005CreateOauthClients` …
+  `M100000000010AddPreviewTranslations`); `M100000000007AddMissingTranslations` seeds the dboard categories of a new
+  base. An existing base runs `./yii upgrade` before `./yii migrate/up`: `Upgrades\RenumberMigrations` rewrites its
+  history.
+- Requires `blackcube/bridge-form` `^2.0.1` and `blackcube/dcore` `^1.2`.
 
 ## [2.0.1] - 2026-12-22
 

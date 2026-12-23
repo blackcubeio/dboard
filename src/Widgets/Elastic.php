@@ -19,7 +19,7 @@ use Yiisoft\Translator\TranslatorInterface;
 /**
  * The Bleet field derived from the schema, with the dboard texts: the uploads carry
  * the translated dropzone, browse and error texts, the list options their titles
- * translated with the dboard-content category, as the labels.
+ * translated with the dcore-schemas category, as the labels.
  *
  * Usage:
  *   Widgets::elastic($model, $attribute, $elasticOptions)->translator($translator)->render()
@@ -68,7 +68,7 @@ class Elastic extends BleetElastic
         $listOptions = parent::extractItems($meta);
         if ($this->translator !== null) {
             foreach ($listOptions as $optionValue => $optionTitle) {
-                $listOptions[$optionValue] = $this->translator->translate($optionTitle, category: 'dboard-content');
+                $listOptions[$optionValue] = $this->translator->translate($optionTitle, category: 'dcore-schemas');
             }
         }
         return $listOptions;

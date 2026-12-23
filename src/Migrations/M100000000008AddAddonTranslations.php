@@ -18,6 +18,6 @@ namespace Blackcube\Dboard\Migrations;
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
-class M100000000009AddAddonTranslations extends M100000000008AddMissingTranslations
+class M100000000008AddAddonTranslations extends M100000000007AddMissingTranslations
 {
 }

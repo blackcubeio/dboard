@@ -30,7 +30,7 @@ use Yiisoft\Validator\Rule\Required;
 class ContentForm extends BridgeFormModel
 {
     protected ?string $translateCategory = 'dboard-content';
-    protected ?string $translateElasticCategory = 'dboard-content';
+    protected ?string $translateElasticCategory = 'dcore-schemas';
 
     protected ?int $id = null;
     protected ?string $name = null;
