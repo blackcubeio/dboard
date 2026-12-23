@@ -28,7 +28,7 @@ use Yiisoft\Validator\Rule\Length;
 class XeoForm extends BridgeFormModel
 {
     protected ?string $translateCategory = 'dboard-content';
-    protected ?string $translateElasticCategory = 'dboard-content';
+    protected ?string $translateElasticCategory = 'dcore-schemas';
 
     protected ?int $xeoId = null;
     protected ?int $slugId = null;

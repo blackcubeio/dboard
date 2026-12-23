@@ -88,7 +88,7 @@ WebAuthn: the password form stays. Both dispatch the `webauthn-done` and `webaut
 model its authenticator announced, known by the catalogue or not. `passkeyDevices`: `aaguid`, `name`, `iconLight`,
 `iconDark` (the file names of the icons), `dateCreate`, `dateUpdate`.
 
-`M100000000010UpgradePasskeys` brings a base created by an earlier dboard to these columns: the transports of each
+`M100000000009UpgradePasskeys` brings a base created by an earlier dboard to these columns: the transports of each
 passkey are read from its former JSON record, the foreign key from `aaguid` to the devices goes, the icon flags become
 file names, then the devices are refreshed. The passkeys already enrolled keep working.
 

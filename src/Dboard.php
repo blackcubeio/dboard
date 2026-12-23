@@ -28,7 +28,6 @@ class Dboard
         'dboard-content',
         'dboard-modules',
         'dboard-onboarding',
-        'dboard-builtin',
     ];
 
     public static function getI18nSources(): array

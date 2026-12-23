@@ -71,6 +71,8 @@ $nodeOptions = RouteHelper::create()->getContentOptions(query: Content::query())
                     ->optionsData($nodeOptions)
                     ->addContainerClass('w-92')
                     ->searchable()
+                    ->searchPlaceholder($translator->translate('Search...', category: 'dboard-common'))
+                    ->emptyText($translator->translate('No results', category: 'dboard-common'))
                     ->secondary()
                     ->render();
                 ?>

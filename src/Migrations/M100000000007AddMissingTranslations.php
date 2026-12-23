@@ -15,17 +15,17 @@ use Yiisoft\Db\Migration\MigrationInterface;
 use Yiisoft\Db\Query\Query;
 
 /**
- * Adds to the translation tables the keys the i18n files hold and the
- * database does not yet: a base installed before them gets them, a base
- * installed from now on already has them from CreateTranslations. Not
- * revertible: the keys it adds cannot be told apart later from the ones seeded
- * at installation.
+ * Seeds the dboard categories in the translation tables dcore creates: adds the
+ * keys the i18n files hold and the database does not yet, with their
+ * translations. A new base gets all of them, an existing base the ones it lacks.
+ * Not revertible: the keys it adds cannot be told apart from the ones a base
+ * already held.
  *
  * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
-class M100000000008AddMissingTranslations implements MigrationInterface
+class M100000000007AddMissingTranslations implements MigrationInterface
 {
     public const TABLE_SOURCE = '{{%yii_source_message}}';
     public const TABLE_MESSAGE = '{{%yii_message}}';

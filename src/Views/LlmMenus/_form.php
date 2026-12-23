@@ -80,6 +80,8 @@ $showLinkSection = true;
                                 ->optionsData($contentOptions)
                                 ->prompt($translator->translate('-- Select --', category: 'dboard-common'))
                                 ->searchable()
+                                ->searchPlaceholder($translator->translate('Search...', category: 'dboard-common'))
+                                ->emptyText($translator->translate('No results', category: 'dboard-common'))
                                 ->secondary()
                                 ->render();
                             ?>
@@ -89,6 +91,8 @@ $showLinkSection = true;
                                 ->optionsData($tagOptions)
                                 ->prompt($translator->translate('-- Select --', category: 'dboard-common'))
                                 ->searchable()
+                                ->searchPlaceholder($translator->translate('Search...', category: 'dboard-common'))
+                                ->emptyText($translator->translate('No results', category: 'dboard-common'))
                                 ->secondary()
                                 ->render();
                             ?>

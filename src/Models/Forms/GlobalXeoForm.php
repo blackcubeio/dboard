@@ -26,7 +26,7 @@ use Yiisoft\Validator\Rule\Required;
 class GlobalXeoForm extends BridgeFormModel
 {
     protected ?string $translateCategory = 'dboard-content';
-    protected ?string $translateElasticCategory = 'dboard-content';
+    protected ?string $translateElasticCategory = 'dcore-schemas';
 
     protected string $name = '';
     protected bool $active = false;

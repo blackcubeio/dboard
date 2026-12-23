@@ -23,7 +23,7 @@ use Yiisoft\Validator\Rule\Integer;
 class PageForm extends BridgeFormModel
 {
     protected ?string $translateCategory = 'dboard-content';
-    protected ?string $translateElasticCategory = 'dboard-content';
+    protected ?string $translateElasticCategory = 'dcore-schemas';
 
     /**
      * @var int Current page number

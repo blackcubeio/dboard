@@ -10,12 +10,15 @@ declare(strict_types=1);
 
 use Blackcube\Dboard\Components\Rbac;
 use Blackcube\Dboard\Upgrades\RenameMigrations;
+use Blackcube\Dboard\Upgrades\RenumberMigrations;
 
 return [
     'blackcube/dcore' => [
-        // The migrations of the package took the type digit 1: `upgrade` rewrites the history.
+        // The migrations of the package took the type digit 1, then the translation tables went to
+        // dcore and the next migrations moved down by one: `upgrade` rewrites the history.
         'upgrades' => [
             RenameMigrations::class,
+            RenumberMigrations::class,
         ],
     ],
     'blackcube/dboard' => [

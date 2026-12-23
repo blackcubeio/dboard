@@ -174,6 +174,8 @@ $moveModeOptions = [
                                     ->optionsData($targetOptions)
                                     ->prompt($isEdit === true ? $translator->translate('-- Select --', category: 'dboard-common') : $translator->translate('-- Root --', category: 'dboard-common'))
                                     ->searchable()
+                                    ->searchPlaceholder($translator->translate('Search...', category: 'dboard-common'))
+                                    ->emptyText($translator->translate('No results', category: 'dboard-common'))
                                     ->secondary()
                                     ->render();
                                 ?>

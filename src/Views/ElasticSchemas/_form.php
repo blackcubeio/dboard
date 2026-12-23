@@ -31,7 +31,16 @@ use Yiisoft\Translator\TranslatorInterface;
  * @var ElasticSchema|null $elasticSchema
  */
 
-$kindOptions = ElasticSchemaForm::getKindOptions();
+$kindOptions = [];
+foreach (ElasticSchemaKind::cases() as $schemaKind):
+    $kindLabel = match ($schemaKind) {
+        ElasticSchemaKind::Xeo => 'Xeo',
+        ElasticSchemaKind::Page => 'Page',
+        ElasticSchemaKind::Bloc => 'Block',
+        default => 'Common',
+    };
+    $kindOptions[$schemaKind->value] = $translator->translate($kindLabel, category: 'dboard-modules');
+endforeach;
 $isBuiltin = $formModel->isBuiltin();
 
 ?>
