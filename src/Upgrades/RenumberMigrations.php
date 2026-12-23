@@ -21,7 +21,8 @@ use Blackcube\Dcore\Upgrades\MigrationRenameUpgrade;
 /**
  * The creation of the translation tables went to dcore (M000000000026CreateTranslations)
  * and the dboard migrations after it moved down by one: a base migrated under the
- * 2.0.0 and 2.0.1 names gets its history rewritten, without running any migration.
+ * 1.1 names (M100000000005CreateTranslations … M100000000009AddAddonTranslations) gets
+ * its history rewritten, without running any migration.
  *
  * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license

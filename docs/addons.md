@@ -212,7 +212,7 @@ On the resource side, `AccessTokenValidator::validate($token, $population)` retu
 The migrations of the panel are named `M1` + 11 digits (see the numbering in the dcore documentation). The creation of
 the translation tables went to dcore and the next migrations moved down by one. A base migrated under the former names
 gets its history rewritten by the upgrades the package declares, `Blackcube\Dboard\Upgrades\RenameMigrations` (the
-`M0` names) and `Blackcube\Dboard\Upgrades\RenumberMigrations` (the names of 2.0.0 and 2.0.1):
+`M0` names) and `Blackcube\Dboard\Upgrades\RenumberMigrations` (the `M1` names of 1.1):
 
 ```bash
 composer update
