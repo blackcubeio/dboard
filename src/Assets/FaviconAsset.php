@@ -24,7 +24,7 @@ class FaviconAsset extends AssetBundle
 {
     public ?string $basePath = '@assets';
     public ?string $baseUrl = '@assetsUrl';
-    public ?string $sourcePath = '@src/Assets/Favicon';
+    public ?string $sourcePath = '@dboard/Assets/Favicon';
     public array $css = [
         [
             'favicon-96x96.png',

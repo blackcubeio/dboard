@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.1] - 2026-12-24
+
+### Fixed
+
+- `FaviconAsset` publishes the favicons of dboard (`@dboard/Assets/Favicon`). It read `@src/Assets/Favicon`, an alias
+  of the host application: without it, as under `blackcube/dboard-bridge`, every page of the panel answered 500.
+
 ## [2.0.0] - 2026-12-23
 
 ### Changed
